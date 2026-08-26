@@ -39,9 +39,7 @@ public static partial class Quran
         if (page < 1 || page > TotalPages)
             throw new ArgumentOutOfRangeException(nameof(page), $"Page number must be between 1 and {TotalPages}.");
 
-        return QuranTextProvider.GetAllAyahs(scriptType)
-            .Where(a => a.Page == page)
-            .ToList();
+        return new List<Ayah>(QuranTextProvider.GetAyahsByPage(page, scriptType));
     }
 
     /// <summary>
@@ -73,9 +71,7 @@ public static partial class Quran
         if (hizbQuarter < 1 || hizbQuarter > TotalHizbQuarters)
             throw new ArgumentOutOfRangeException(nameof(hizbQuarter), $"Hizb quarter must be between 1 and {TotalHizbQuarters}.");
 
-        return QuranTextProvider.GetAllAyahs(scriptType)
-            .Where(a => a.HizbQuarter == hizbQuarter)
-            .ToList();
+        return new List<Ayah>(QuranTextProvider.GetAyahsByHizbQuarter(hizbQuarter, scriptType));
     }
 
     /// <summary>

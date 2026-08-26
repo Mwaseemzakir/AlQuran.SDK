@@ -705,6 +705,19 @@ public class DataIntegrityTests
         Assert.Equal(113, withBismillah.Count);
     }
 
+    [Theory]
+    [InlineData(ScriptType.Uthmani)]
+    [InlineData(ScriptType.Simple)]
+    public void QuranText_Should_NotContainByteOrderMarks(ScriptType scriptType)
+    {
+        for (var surahNumber = 1; surahNumber <= Quran.TotalSurahs; surahNumber++)
+        {
+            Assert.All(
+                Quran.GetAyahs(surahNumber, scriptType),
+                ayah => Assert.DoesNotContain('\uFEFF', ayah.Text));
+        }
+    }
+
     #endregion
 
     #region Known Facts

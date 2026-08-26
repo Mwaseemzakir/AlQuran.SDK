@@ -1,3 +1,5 @@
+using AlQuran.SDK.Extensions;
+
 namespace AlQuran.SDK.Models;
 
 /// <summary>
@@ -40,6 +42,12 @@ public sealed class Ayah
     /// </summary>
     public bool HasSajda { get; internal set; }
 
+    /// <summary>
+    /// Tashkeel-stripped, Alef-normalized form of <see cref="Text"/>, precomputed once when the
+    /// Ayah is loaded so repeated searches don't have to re-run the normalization regexes on every call.
+    /// </summary>
+    internal string NormalizedText { get; }
+
     internal Ayah(int surahNumber, int ayahNumber, string text, int juz = 0, int page = 0, int hizbQuarter = 0)
     {
         SurahNumber = surahNumber;
@@ -48,6 +56,7 @@ public sealed class Ayah
         Juz = juz;
         Page = page;
         HizbQuarter = hizbQuarter;
+        NormalizedText = text.NormalizeForSearch();
     }
 
     /// <inheritdoc />

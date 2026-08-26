@@ -12,16 +12,16 @@ namespace AlQuran.SDK.Data;
 /// </summary>
 internal static class TranslationProvider
 {
-    private static readonly ConcurrentDictionary<TranslationEdition, Lazy<Dictionary<string, List<TranslatedAyah>>>> Cache = new();
+    private static readonly ConcurrentDictionary<TranslationEdition, Lazy<Dictionary<int, List<TranslatedAyah>>>> Cache = new();
 
     /// <summary>
-    /// Gets all translated Ayahs for a specific Surah and edition.
+    /// Gets all translated Ayahs for a specific Surah and edition. The returned list is
+    /// shared/cached internally — callers that hand it back to public API consumers must copy it first.
     /// </summary>
     internal static List<TranslatedAyah> GetAyahsForSurah(int surahNumber, TranslationEdition edition)
     {
         var store = GetStore(edition);
-        var key = surahNumber.ToString();
-        return store.TryGetValue(key, out var ayahs) ? ayahs : new List<TranslatedAyah>();
+        return store.TryGetValue(surahNumber, out var ayahs) ? ayahs : new List<TranslatedAyah>();
     }
 
     /// <summary>
@@ -30,6 +30,15 @@ internal static class TranslationProvider
     internal static TranslatedAyah? GetAyah(int surahNumber, int ayahNumber, TranslationEdition edition)
     {
         var ayahs = GetAyahsForSurah(surahNumber, edition);
+        if (ayahs.Count == 0)
+            return null;
+
+        // Ayahs are loaded in sequential order (1..N) within a Surah, so this is normally an O(1)
+        // direct index hit; it only falls back to a linear scan if that assumption is ever violated.
+        int index = ayahNumber - 1;
+        if ((uint)index < (uint)ayahs.Count && ayahs[index].AyahNumber == ayahNumber)
+            return ayahs[index];
+
         return ayahs.Find(a => a.AyahNumber == ayahNumber);
     }
 
@@ -42,8 +51,7 @@ internal static class TranslationProvider
         var all = new List<TranslatedAyah>();
         for (int i = 1; i <= SurahMetadata.TotalSurahs; i++)
         {
-            var key = i.ToString();
-            if (store.TryGetValue(key, out var ayahs))
+            if (store.TryGetValue(i, out var ayahs))
                 all.AddRange(ayahs);
         }
         return all;
@@ -54,20 +62,19 @@ internal static class TranslationProvider
     /// </summary>
     internal static bool IsAvailable(TranslationEdition edition)
     {
-        var store = GetStore(edition);
-        return store.Count > 0;
+        return GetStore(edition).Count > 0;
     }
 
-    private static Dictionary<string, List<TranslatedAyah>> GetStore(TranslationEdition edition)
+    private static Dictionary<int, List<TranslatedAyah>> GetStore(TranslationEdition edition)
     {
         var lazy = Cache.GetOrAdd(edition, e =>
-            new Lazy<Dictionary<string, List<TranslatedAyah>>>(() => Load(e), true));
+            new Lazy<Dictionary<int, List<TranslatedAyah>>>(() => Load(e), true));
         return lazy.Value;
     }
 
-    private static Dictionary<string, List<TranslatedAyah>> Load(TranslationEdition edition)
+    private static Dictionary<int, List<TranslatedAyah>> Load(TranslationEdition edition)
     {
-        var result = new Dictionary<string, List<TranslatedAyah>>();
+        var result = new Dictionary<int, List<TranslatedAyah>>();
 
         try
         {
@@ -80,28 +87,18 @@ internal static class TranslationProvider
 
             if (stream == null) return result;
 
-            using var reader = new StreamReader(stream);
-            var json = reader.ReadToEnd();
-
-            var options = new JsonSerializerOptions
-            {
-                PropertyNameCaseInsensitive = true
-            };
-
-            var entries = JsonSerializer.Deserialize<List<TranslationEntry>>(json, options);
+            var entries = JsonSerializer.Deserialize(stream, QuranJsonContext.Default.ListTranslationEntry);
             if (entries == null) return result;
 
             foreach (var entry in entries)
             {
-                var key = entry.Surah.ToString();
-                if (!result.ContainsKey(key))
-                    result[key] = new List<TranslatedAyah>();
+                if (!result.TryGetValue(entry.Surah, out var surahAyahs))
+                {
+                    surahAyahs = new List<TranslatedAyah>();
+                    result[entry.Surah] = surahAyahs;
+                }
 
-                result[key].Add(new TranslatedAyah(
-                    entry.Surah,
-                    entry.Ayah,
-                    entry.Text ?? string.Empty,
-                    edition));
+                surahAyahs.Add(new TranslatedAyah(entry.Surah, entry.Ayah, entry.Text ?? string.Empty, edition));
             }
         }
         catch
@@ -115,7 +112,7 @@ internal static class TranslationProvider
     /// <summary>
     /// Internal DTO for JSON deserialization of translation files.
     /// </summary>
-    private class TranslationEntry
+    internal sealed class TranslationEntry
     {
         public int Surah { get; set; }
         public int Ayah { get; set; }

@@ -2,6 +2,9 @@
   <Folder Name="/src/">
     <Project Path="src/AlQuran.SDK/AlQuran.SDK.csproj" />
   </Folder>
+  <Folder Name="/samples/">
+    <Project Path="samples/AlQuran.SDK.Sample/AlQuran.SDK.Sample.csproj" />
+  </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/AlQuran.SDK.Tests/AlQuran.SDK.Tests.csproj" />
   </Folder>

@@ -2,52 +2,80 @@ name: Publish NuGet Package
 
 on:
   push:
-    branches:
-      - production
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Semantic version to publish, for example 1.1.0"
+        required: true
+        type: string
+
+permissions:
+  contents: write
 
 jobs:
-  build-and-publish:
+  build-test-pack-publish:
     runs-on: ubuntu-latest
 
     env:
-      PROJECT_PATH: "src/AlQuran.SDK/AlQuran.SDK.csproj"
-      TEST_PROJECT_PATH: "tests/AlQuran.SDK.Tests/AlQuran.SDK.Tests.csproj"
-      PACKAGE_SOURCE: "https://api.nuget.org/v3/index.json"
+      PROJECT_PATH: src/AlQuran.SDK/AlQuran.SDK.csproj
+      PACKAGE_SOURCE: https://api.nuget.org/v3/index.json
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
-      - name: Setup .NET 8
+      - name: Set up .NET 8
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: 8.0
+          dotnet-version: 8.0.x
 
-      - name: Generate version
+      - name: Resolve and validate version
         id: version
+        shell: bash
         run: |
-          BASE_VERSION=$(grep -oP '<Version>\K[^<]+' "${{ env.PROJECT_PATH }}")
-          FULL_VERSION="${BASE_VERSION}.${{ github.run_number }}"
-          echo "PACKAGE_VERSION=${FULL_VERSION}" >> $GITHUB_ENV
-          echo "Package version: ${FULL_VERSION}"
+          if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
+            PACKAGE_VERSION="${{ inputs.version }}"
+          else
+            PACKAGE_VERSION="${GITHUB_REF_NAME#v}"
+          fi
 
-      - name: Stamp version into csproj
-        run: |
-          sed -i "s|<Version>.*</Version>|<Version>${{ env.PACKAGE_VERSION }}</Version>|" "${{ env.PROJECT_PATH }}"
-          sed -i "s|<AssemblyVersion>.*</AssemblyVersion>|<AssemblyVersion>${{ env.PACKAGE_VERSION }}.0</AssemblyVersion>|" "${{ env.PROJECT_PATH }}"
-          sed -i "s|<FileVersion>.*</FileVersion>|<FileVersion>${{ env.PACKAGE_VERSION }}.0</FileVersion>|" "${{ env.PROJECT_PATH }}"
+          if [[ ! "$PACKAGE_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z.-]+)?$ ]]; then
+            echo "Invalid semantic version: $PACKAGE_VERSION" >&2
+            exit 1
+          fi
 
-      - name: Restore dependencies
+          echo "PACKAGE_VERSION=$PACKAGE_VERSION" >> "$GITHUB_ENV"
+          echo "value=$PACKAGE_VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Restore
         run: dotnet restore
 
-      - name: Build project
-        run: dotnet build --configuration Release --no-restore
+      - name: Build
+        run: dotnet build --configuration Release --no-restore -p:Version="$PACKAGE_VERSION" -p:ContinuousIntegrationBuild=true
 
-      - name: Run Tests
-        run: dotnet test --configuration Release --no-build --verbosity normal
+      - name: Test
+        run: dotnet test --configuration Release --no-build --verbosity normal -p:Version="$PACKAGE_VERSION"
 
-      - name: Pack package
-        run: dotnet pack "${{ env.PROJECT_PATH }}" --configuration Release --no-build --output nupkgs /p:PackageVersion=${{ env.PACKAGE_VERSION }}
+      - name: Pack package and symbols
+        run: dotnet pack "$PROJECT_PATH" --configuration Release --no-build --output nupkgs -p:PackageVersion="$PACKAGE_VERSION" -p:ContinuousIntegrationBuild=true
 
-      - name: Push NuGet Package
-        run: dotnet nuget push "nupkgs/*.nupkg" --api-key ${{ secrets.NUGET_API_KEY }} --source "${{ env.PACKAGE_SOURCE }}" --skip-duplicate
+      - name: Push package
+        run: dotnet nuget push "nupkgs/*.nupkg" --api-key "${{ secrets.NUGET_API_KEY }}" --source "$PACKAGE_SOURCE" --skip-duplicate
+
+      - name: Upload release artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: AlQuran.SDK-${{ steps.version.outputs.value }}
+          path: |
+            nupkgs/*.nupkg
+            nupkgs/*.snupkg
+
+      - name: Create GitHub release
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release create "$GITHUB_REF_NAME" nupkgs/*.nupkg nupkgs/*.snupkg --verify-tag --generate-notes

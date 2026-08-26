@@ -476,8 +476,7 @@ public static partial class Quran
 
             foreach (var ayah in ayahs)
             {
-                var normalizedText = ayah.Text.NormalizeForSearch();
-                if (normalizedText.Contains(normalizedSearch))
+                if (ayah.NormalizedText.Contains(normalizedSearch))
                 {
                     results.Add(new SearchResult(
                         ayah.SurahNumber,
@@ -515,8 +514,7 @@ public static partial class Quran
 
         foreach (var ayah in ayahs)
         {
-            var normalizedText = ayah.Text.NormalizeForSearch();
-            if (normalizedText.Contains(normalizedSearch))
+            if (ayah.NormalizedText.Contains(normalizedSearch))
             {
                 results.Add(new SearchResult(
                     ayah.SurahNumber,

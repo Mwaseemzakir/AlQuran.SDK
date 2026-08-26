@@ -5,21 +5,29 @@
     <LangVersion>latest</LangVersion>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <Title>AlQuran.SDK</Title>
+    <Title>AlQuran.SDK - Offline Quran Library for .NET</Title>
     <Authors>Muhammad Waseem</Authors>
-    <Description>A comprehensive, high-performance .NET library providing complete read-only access to the Holy Quran. Includes all 114 Surahs with full metadata, 6236 Ayahs in both Uthmani and Simple Arabic scripts, Juz/Para divisions, Sajda positions, and powerful Arabic-aware search capabilities.</Description>
-    <Version>1.0</Version>
+    <Description>Offline Quran library for .NET and C#. Access all 6,236 Ayahs in Uthmani and Simple Arabic, search by Surah, Juz, page, and Hizb, and use nine built-in English and Urdu translations without an API key or network connection.</Description>
+    <Version>1.1.0</Version>
     <AssemblyVersion>1.0.0.0</AssemblyVersion>
-    <FileVersion>1.0.0.0</FileVersion>
+    <FileVersion>1.1.0.0</FileVersion>
+    <PackageProjectUrl>https://github.com/Mwaseemzakir/AlQuran.SDK</PackageProjectUrl>
     <RepositoryUrl>https://github.com/Mwaseemzakir/AlQuran.SDK</RepositoryUrl>
-    <Copyright>Muhammad Waseem - $([System.DateTime]::Now.Year)</Copyright>
+    <RepositoryType>git</RepositoryType>
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+    <EmbedUntrackedSources>true</EmbedUntrackedSources>
+    <Copyright>Copyright (c) Muhammad Waseem 2026</Copyright>
     <NeutralLanguage>en</NeutralLanguage>
     <PackageLicenseFile>LICENSE.txt</PackageLicenseFile>
-    <PackageTags>quran;holy-quran;islam;arabic;surah;ayah;juz;para;islamic;quran-api;quran-data;quran-library</PackageTags>
+    <PackageTags>quran;koran;holy;islam;islamic;dotnet;csharp;offline;api;aspnet;aspnetcore;blazor;maui;arabic;english;urdu;translation;translations;mushaf;surah;ayah;verse;juz;para;hizb;sajda;quran-api;quran-data;quran-library</PackageTags>
     <PackageId>AlQuran.SDK</PackageId>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageIcon>icon.png</PackageIcon>
+    <PackageReleaseNotes>See https://github.com/Mwaseemzakir/AlQuran.SDK/blob/master/CHANGELOG.md</PackageReleaseNotes>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+    <DebugType>portable</DebugType>
   </PropertyGroup>
 
   <ItemGroup>
@@ -29,6 +37,8 @@
     </None>
     <None Include="..\..\README.md" Pack="true" PackagePath="\" />
     <None Include="..\..\icon.png" Pack="true" PackagePath="\" />
+    <None Include="..\..\CHANGELOG.md" Pack="true" PackagePath="\" />
+    <None Include="..\..\THIRD-PARTY-NOTICES.md" Pack="true" PackagePath="\" />
   </ItemGroup>
 
   <ItemGroup>
@@ -40,6 +50,7 @@
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
+    <PackageReference Include="Microsoft.SourceLink.GitHub" Version="8.0.0" PrivateAssets="all" />
     <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
   </ItemGroup>
 
