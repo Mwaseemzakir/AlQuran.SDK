@@ -1,0 +1,11 @@
+<Project>
+
+  <!--
+    AlQuran.SDK.Core loads this resource-only assembly by name at runtime, so nothing references it
+    statically. Root it so that trimming and Native AOT publishing keep it in the app.
+  -->
+  <ItemGroup>
+    <TrimmerRootAssembly Include="$(MSBuildThisFileName)" />
+  </ItemGroup>
+
+</Project>

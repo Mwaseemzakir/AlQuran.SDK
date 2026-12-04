@@ -1,0 +1,67 @@
+name: Deploy Blazor demo to GitHub Pages
+
+# Publishes samples/AlQuran.SDK.BlazorDemo to https://mwaseemzakir.github.io/AlQuran.SDK/
+# One-time setup: Settings > Pages > Build and deployment > Source: GitHub Actions.
+
+on:
+  push:
+    branches:
+      - master
+    paths:
+      - "src/**"
+      - "samples/AlQuran.SDK.BlazorDemo/**"
+      - ".github/workflows/demo-pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Publish demo
+        run: dotnet publish samples/AlQuran.SDK.BlazorDemo/AlQuran.SDK.BlazorDemo.csproj --configuration Release --output demo
+
+      - name: Prepare for GitHub Pages
+        shell: bash
+        run: |
+          cd demo/wwwroot
+          # The site is served from /<repository>/, not from the domain root.
+          sed -i 's#<base href="/" />#<base href="/${{ github.event.repository.name }}/" />#' index.html
+          # Serve the app for deep links such as /surah/36 as well.
+          cp index.html 404.html
+          # Let files and folders that start with an underscore (_framework) through.
+          touch .nojekyll
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: demo/wwwroot
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,68 @@
+@inherits LayoutComponentBase
+@implements IDisposable
+@inject ReaderSettings Settings
+@inject IQuranService Quran
+
+<header class="topbar">
+    <a class="brand" href="">AlQuran.SDK <span>demo</span></a>
+    <nav>
+        <NavLink href="" Match="NavLinkMatch.All">Surahs</NavLink>
+        <NavLink href="search">Search</NavLink>
+        <NavLink href="plan">Reading plan</NavLink>
+        <NavLink href="duas">Duas</NavLink>
+    </nav>
+    <label class="picker">
+        Translation
+        <select @bind="Settings.Edition">
+            @foreach (var t in translations)
+            {
+                <option value="@t.Edition">@t.Language: @t.Name</option>
+            }
+        </select>
+    </label>
+    <label class="picker">
+        Reciter
+        <select @bind="Settings.Reciter">
+            @foreach (var r in Quran.GetReciters())
+            {
+                <option value="@r.Reciter">@r.EnglishName</option>
+            }
+        </select>
+    </label>
+</header>
+
+@* Re-create the page when the translation changes so every verse re-renders in the new edition. *@
+<main @key="Settings.Edition">
+    <ErrorBoundary>
+        <ChildContent>@Body</ChildContent>
+        <ErrorContent Context="error">
+            <p class="error">Something went wrong: @error.Message</p>
+        </ErrorContent>
+    </ErrorBoundary>
+</main>
+
+@if (Settings.NowPlaying is not null)
+{
+    <footer class="player">
+        <span>@Settings.NowPlayingLabel</span>
+        <audio src="@Settings.NowPlaying" autoplay controls></audio>
+    </footer>
+}
+
+<footer class="credits">
+    Runs entirely in your browser with <a href="https://www.nuget.org/packages/AlQuran.SDK">AlQuran.SDK</a>.
+    Text and translations from <a href="https://alquran.cloud">Al Quran Cloud</a>; audio from the Islamic Network CDN.
+    <a href="https://github.com/Mwaseemzakir/AlQuran.SDK">Source on GitHub</a>.
+</footer>
+
+@code {
+    private List<TranslationInfo> translations = new();
+
+    protected override void OnInitialized()
+    {
+        translations = Quran.GetInstalledTranslations();
+        Settings.Changed += StateHasChanged;
+    }
+
+    public void Dispose() => Settings.Changed -= StateHasChanged;
+}

@@ -1,0 +1,43 @@
+@page "/"
+@inject IQuranService Quran
+@inject ReaderSettings Settings
+
+<PageTitle>AlQuran.SDK demo</PageTitle>
+
+<h1>The Quran, offline in your browser</h1>
+<p class="lead">
+    Every verse, translation, and search on this page runs in WebAssembly from the
+    <code>AlQuran.SDK</code> NuGet packages. No server and no API calls, except the recitation audio.
+</p>
+
+<section>
+    <h2>Verse of the day</h2>
+    <VerseCard Ayah="Quran.GetAyahOfTheDay()" ShowSurahName="true" />
+</section>
+
+<section>
+    <h2>Surahs</h2>
+    <input class="filter" placeholder="Filter by name or number" @bind="filter" @bind:event="oninput" />
+    <ul class="surah-grid">
+        @foreach (var s in Surahs)
+        {
+            <li>
+                <a href="surah/@s.Number">
+                    <span class="num">@s.Number</span>
+                    <span class="names"><strong>@s.EnglishName</strong><small>@s.EnglishMeaning · @s.AyahCount verses</small></span>
+                    <span class="arabic-name" lang="ar">@s.ArabicName</span>
+                </a>
+            </li>
+        }
+    </ul>
+</section>
+
+@code {
+    private string filter = "";
+
+    private IEnumerable<Surah> Surahs => Quran.GetAllSurahs().Where(s =>
+        filter.Length == 0
+        || s.Number.ToString() == filter.Trim()
+        || s.EnglishName.Contains(filter.Trim(), StringComparison.OrdinalIgnoreCase)
+        || s.EnglishMeaning.Contains(filter.Trim(), StringComparison.OrdinalIgnoreCase));
+}

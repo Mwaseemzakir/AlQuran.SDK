@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <PackageId>AlQuran.SDK.Translations.Russian</PackageId>
+    <Title>AlQuran.SDK.Translations.Russian - Offline Russian Quran translation for .NET</Title>
+    <Description>Offline Russian Quran translation for AlQuran.SDK: Elmir Kuliev. All 6,236 Ayahs embedded as compressed data, no API key or network connection. Works with .NET 8+, .NET Standard 2.0, .NET Framework 4.6.2+, Blazor, MAUI, trimming, and Native AOT.</Description>
+    <PackageTags>quran;koran;islam;islamic;muslim;dotnet;csharp;offline;translation;translations;surah;ayah;verse;russian;russkiy;koran;perevod;kuliev</PackageTags>
+  </PropertyGroup>
+
+</Project>

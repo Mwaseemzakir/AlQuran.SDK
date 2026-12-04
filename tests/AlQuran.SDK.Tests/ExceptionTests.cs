@@ -81,4 +81,66 @@ public class ExceptionTests
     }
 
     #endregion
+
+    #region TranslationNotFoundException
+
+    [Fact]
+    public void TranslationNotFoundException_DefaultConstructor_Should_HaveDefaultMessage()
+    {
+        var ex = new TranslationNotFoundException();
+        Assert.Equal("The specified translation was not found or is unavailable.", ex.Message);
+    }
+
+    [Fact]
+    public void TranslationNotFoundException_WithMessage_Should_HaveCorrectMessage()
+    {
+        var ex = new TranslationNotFoundException("test message");
+        Assert.Equal("test message", ex.Message);
+    }
+
+    [Fact]
+    public void TranslationNotFoundException_WithInnerException_Should_HaveCorrectInner()
+    {
+        var inner = new InvalidOperationException("inner");
+        var ex = new TranslationNotFoundException("outer", inner);
+        Assert.Equal("outer", ex.Message);
+        Assert.Same(inner, ex.InnerException);
+    }
+
+    #endregion
+
+    #region Default messages
+
+    [Fact]
+    public void SurahNotFoundException_DefaultMessage_Is_Descriptive()
+    {
+        Assert.Equal("The specified Surah was not found.", new SurahNotFoundException().Message);
+    }
+
+    [Fact]
+    public void AyahNotFoundException_DefaultMessage_Is_Descriptive()
+    {
+        Assert.Equal("The specified Ayah was not found.", new AyahNotFoundException().Message);
+    }
+
+    [Fact]
+    public void JuzNotFoundException_DefaultMessage_Is_Descriptive()
+    {
+        Assert.Equal("The specified Juz was not found.", new JuzNotFoundException().Message);
+    }
+
+    #endregion
+
+    #region Inheritance
+
+    [Fact]
+    public void All_SDK_Exceptions_Derive_From_Exception()
+    {
+        Assert.IsAssignableFrom<Exception>(new SurahNotFoundException());
+        Assert.IsAssignableFrom<Exception>(new AyahNotFoundException());
+        Assert.IsAssignableFrom<Exception>(new JuzNotFoundException());
+        Assert.IsAssignableFrom<Exception>(new TranslationNotFoundException());
+    }
+
+    #endregion
 }

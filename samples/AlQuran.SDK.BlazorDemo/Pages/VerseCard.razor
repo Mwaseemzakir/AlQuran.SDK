@@ -1,0 +1,36 @@
+@inject ReaderSettings Settings
+@inject IQuranService Quran
+
+<article class="verse" id="v@(Ayah.SurahNumber)-@(Ayah.AyahNumber)">
+    <div class="verse-head">
+        <span class="ref">@Ayah.SurahNumber:@Ayah.AyahNumber</span>
+        @if (ShowSurahName)
+        {
+            <a href="surah/@Ayah.SurahNumber">@Quran.GetSurah(Ayah.SurahNumber).EnglishName</a>
+        }
+        <span class="meta">Juz @Ayah.Juz · page @Ayah.Page · Ruku @Ayah.Ruku</span>
+        <button class="play" title="Play recitation" @onclick="Play">▶</button>
+    </div>
+    <p class="arabic" lang="ar" dir="rtl">@Ayah.Text</p>
+    <p class="translation" dir="@info.Direction">@translation</p>
+</article>
+
+@code {
+    [Parameter, EditorRequired] public Ayah Ayah { get; set; } = default!;
+    [Parameter] public bool ShowSurahName { get; set; }
+
+    private TranslationInfo info = default!;
+    private string translation = "";
+
+    protected override void OnParametersSet()
+    {
+        info = Quran.GetTranslationInfo(Settings.Edition);
+        translation = Quran.GetTranslation(Ayah.SurahNumber, Ayah.AyahNumber, Settings.Edition).Text;
+    }
+
+    private void Play()
+    {
+        var label = $"{Quran.GetSurah(Ayah.SurahNumber).EnglishName} {Ayah.SurahNumber}:{Ayah.AyahNumber}, {Quran.GetReciter(Settings.Reciter).EnglishName}";
+        Settings.Play(Quran.GetAudioUrl(Ayah.SurahNumber, Ayah.AyahNumber, Settings.Reciter), label);
+    }
+}

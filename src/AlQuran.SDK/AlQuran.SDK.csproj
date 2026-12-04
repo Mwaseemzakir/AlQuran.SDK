@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    AlQuran.SDK is a metapackage: it carries no assembly of its own and depends on AlQuran.SDK.Core
+    (which ships AlQuran.SDK.dll) plus the English and Urdu translations, the same content 1.x had.
+  -->
+  <PropertyGroup>
+    <TargetFrameworks>net8.0;netstandard2.0;net462</TargetFrameworks>
+    <AssemblyName>AlQuran.SDK.Metapackage</AssemblyName>
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <IncludeSymbols>false</IncludeSymbols>
+    <NoWarn>$(NoWarn);NU5128</NoWarn>
+    <PackageId>AlQuran.SDK</PackageId>
+    <Title>AlQuran.SDK - Offline Quran Library for .NET</Title>
+    <Description>Offline Quran library for .NET and C#. All 6,236 Ayahs in Uthmani and Simple Arabic, navigation by Surah, Juz, page, Hizb, Ruku, and Manzil, Arabic and translation search, audio recitation URLs, and nine built-in English and Urdu translations. No API key or network connection. Add AlQuran.SDK.Translations.* for Indonesian, Turkish, Bengali, French, Malay, Persian, Hindi, Spanish, German, and Russian.</Description>
+    <PackageTags>quran;koran;holy;islam;islamic;muslim;dotnet;csharp;offline;api;aspnet;aspnetcore;blazor;maui;arabic;english;urdu;translation;translations;mushaf;surah;ayah;verse;juz;para;hizb;ruku;sajda;recitation;audio;quran-api;quran-data;quran-library</PackageTags>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="$(RepoRoot)README.md" Pack="true" PackagePath="\" Visible="false" />
+    <None Include="$(RepoRoot)CHANGELOG.md" Pack="true" PackagePath="\" Visible="false" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\AlQuran.SDK.Core\AlQuran.SDK.Core.csproj" />
+    <ProjectReference Include="..\Translations\AlQuran.SDK.Translations.English\AlQuran.SDK.Translations.English.csproj" />
+    <ProjectReference Include="..\Translations\AlQuran.SDK.Translations.Urdu\AlQuran.SDK.Translations.Urdu.csproj" />
+  </ItemGroup>
+
+</Project>

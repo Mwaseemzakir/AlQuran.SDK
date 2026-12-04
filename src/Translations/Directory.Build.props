@@ -1,0 +1,27 @@
+<Project>
+
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
+
+  <!--
+    Translation packages are resource-only assemblies. AlQuran.SDK.Core finds them at runtime by
+    assembly name, so they contain no code and target netstandard2.0 only (one copy of the data).
+  -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <IncludeSymbols>false</IncludeSymbols>
+    <IsTranslationPackage Condition="'$(IsTranslationPackage)' == ''">true</IsTranslationPackage>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="\" />
+    <ProjectReference Include="$(MSBuildThisFileDirectory)..\AlQuran.SDK.Core\AlQuran.SDK.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(IsTranslationPackage)' == 'true'">
+    <EmbeddedResource Include="Resources\*.json.gz" LogicalName="%(Filename)%(Extension)" />
+    <!-- Keeps the resource-only assembly when the consuming app is trimmed or compiled with Native AOT. -->
+    <None Include="$(MSBuildThisFileDirectory)TranslationPackage.targets" Pack="true" PackagePath="buildTransitive\$(MSBuildProjectName).targets" Visible="false" />
+  </ItemGroup>
+
+</Project>

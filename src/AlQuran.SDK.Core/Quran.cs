@@ -540,6 +540,20 @@ public static partial class Quran
         return Search(searchTerm, (int)surahName, scriptType);
     }
 
+    /// <summary>
+    /// Searches the entire Quran and returns one page of the results.
+    /// </summary>
+    /// <param name="searchTerm">The text to search for (diacritics are ignored).</param>
+    /// <param name="pageNumber">The 1-based page number.</param>
+    /// <param name="pageSize">The number of results per page (1-1000, default 20).</param>
+    /// <param name="scriptType">The script type to search in (default: Uthmani).</param>
+    /// <returns>The requested page and the total result count.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">Thrown when the page number or size is out of range.</exception>
+    public static PagedResult<SearchResult> SearchPaged(string searchTerm, int pageNumber, int pageSize = 20, ScriptType scriptType = ScriptType.Uthmani)
+    {
+        return PagedResult<SearchResult>.Create(Search(searchTerm, scriptType), pageNumber, pageSize);
+    }
+
     #endregion
 
     #region Utility Methods

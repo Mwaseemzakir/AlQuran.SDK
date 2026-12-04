@@ -27,7 +27,7 @@ public static class ArabicTextExtensions
         RegexOptions.Compiled);
 
     private static readonly Regex NormalizationRegex = new(
-        @"[\u0622\u0623\u0625]",
+        @"[\u0622\u0623\u0625\u0671]",
         RegexOptions.Compiled);
 
     /// <summary>
@@ -74,7 +74,7 @@ public static class ArabicTextExtensions
     }
 
     /// <summary>
-    /// Normalizes Arabic text by replacing different forms of Alef and Hamza with plain Alef.
+    /// Normalizes Arabic text by replacing different forms of Alef (with Madda, with Hamza, and Alef Wasla) with plain Alef.
     /// Useful for more flexible text searching.
     /// </summary>
     /// <param name="input">The Arabic text to normalize.</param>
@@ -84,7 +84,8 @@ public static class ArabicTextExtensions
         if (string.IsNullOrEmpty(input))
             return input;
 
-        // Replace Alef with Madda, Alef with Hamza Above, and Alef with Hamza Below with plain Alef
+        // Replace Alef with Madda, Alef with Hamza Above, Alef with Hamza Below, and Alef Wasla (which starts
+        // most definite-article words in Uthmani script) with plain Alef
         return NormalizationRegex.Replace(input, "\u0627");
     }
 

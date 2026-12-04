@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <RollForward>Major</RollForward>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <IncludeSymbols>false</IncludeSymbols>
+
+    <!-- An MCP server packaged as a .NET tool, runnable with: dnx AlQuran.Mcp -->
+    <PackAsTool>true</PackAsTool>
+    <ToolCommandName>alquran-mcp</ToolCommandName>
+    <PackageType>McpServer</PackageType>
+    <PackageId>AlQuran.Mcp</PackageId>
+    <Title>AlQuran.Mcp - Offline Quran MCP server for AI assistants</Title>
+    <Description>A Model Context Protocol (MCP) server that gives AI assistants accurate, offline access to the Quran: verses in Arabic with translations in 12 languages, Surah details, search, recitation audio links, reading plans, and duas. Run it with dnx AlQuran.Mcp in GitHub Copilot, Claude, and other MCP clients. Built on AlQuran.SDK.</Description>
+    <PackageTags>quran;koran;islam;islamic;mcp;model-context-protocol;mcp-server;ai;llm;copilot;claude;offline;arabic;translation</PackageTags>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="\" />
+    <None Include=".mcp\server.json" Pack="true" PackagePath="/.mcp/" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.15" />
+    <PackageReference Include="ModelContextProtocol" Version="2.4.1" />
+    <ProjectReference Include="..\AlQuran.SDK.Core\AlQuran.SDK.Core.csproj" />
+    <ProjectReference Include="..\Translations\AlQuran.SDK.Translations.All\AlQuran.SDK.Translations.All.csproj" />
+  </ItemGroup>
+
+</Project>

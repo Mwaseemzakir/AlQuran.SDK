@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <PackageId>AlQuran.SDK.Translations.Urdu</PackageId>
+    <Title>AlQuran.SDK.Translations.Urdu - Offline Urdu Quran translations for .NET</Title>
+    <Description>Offline Urdu Quran translations for AlQuran.SDK: Fateh Muhammad Jalandhry, Muhammad Junagarhi, Abul A'ala Maududi. All 6,236 Ayahs embedded as compressed data, no API key or network connection. Works with .NET 8+, .NET Standard 2.0, .NET Framework 4.6.2+, Blazor, MAUI, trimming, and Native AOT.</Description>
+    <PackageTags>quran;koran;islam;islamic;muslim;dotnet;csharp;offline;translation;translations;surah;ayah;verse;urdu;tarjuma;jalandhry;junagarhi;maududi;pakistan;india</PackageTags>
+  </PropertyGroup>
+
+</Project>

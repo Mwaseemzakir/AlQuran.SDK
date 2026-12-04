@@ -1,13 +1,11 @@
 using System.Collections.Concurrent;
-using System.Reflection;
-using System.Text.Json;
 using AlQuran.SDK.Enums;
 using AlQuran.SDK.Models;
 
 namespace AlQuran.SDK.Data;
 
 /// <summary>
-/// Provides lazy-loaded translation text from embedded JSON resources.
+/// Provides lazy-loaded translation text from the AlQuran.SDK.Translations.* packages.
 /// Thread-safe with per-edition caching.
 /// </summary>
 internal static class TranslationProvider
@@ -65,6 +63,19 @@ internal static class TranslationProvider
         return GetStore(edition).Count > 0;
     }
 
+    /// <summary>
+    /// Checks whether an edition's package and resource are present, without loading the text.
+    /// </summary>
+    internal static bool IsInstalled(TranslationEdition edition)
+    {
+        var info = TranslationCatalog.GetInfo(edition);
+        if (info == null)
+            return false;
+
+        var assembly = ResourceLoader.FindAssembly(info.PackageId);
+        return assembly?.GetManifestResourceInfo($"{info.ResourceName}.json.gz") != null;
+    }
+
     private static Dictionary<int, List<TranslatedAyah>> GetStore(TranslationEdition edition)
     {
         var lazy = Cache.GetOrAdd(edition, e =>
@@ -81,13 +92,11 @@ internal static class TranslationProvider
             var info = TranslationCatalog.GetInfo(edition);
             if (info == null) return result;
 
-            var resourceName = $"AlQuran.SDK.Data.Resources.{info.ResourceName}.json";
-            var assembly = Assembly.GetExecutingAssembly();
-            using var stream = assembly.GetManifestResourceStream(resourceName);
+            // Each language lives in its own resource-only package (AlQuran.SDK.Translations.<Language>).
+            var assembly = ResourceLoader.FindAssembly(info.PackageId);
+            if (assembly == null) return result;
 
-            if (stream == null) return result;
-
-            var entries = JsonSerializer.Deserialize(stream, QuranJsonContext.Default.ListTranslationEntry);
+            var entries = ResourceLoader.Read(assembly, $"{info.ResourceName}.json.gz", QuranJsonContext.Default.ListTranslationEntry);
             if (entries == null) return result;
 
             foreach (var entry in entries)

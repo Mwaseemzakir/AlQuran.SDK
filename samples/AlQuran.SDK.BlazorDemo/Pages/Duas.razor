@@ -1,0 +1,16 @@
+@page "/duas"
+@inject IQuranService Quran
+@inject ReaderSettings Settings
+
+<PageTitle>Rabbana duas - AlQuran.SDK demo</PageTitle>
+
+<h1>Rabbana duas</h1>
+<p>The supplications in the Quran that begin with <span lang="ar">رَبَّنَا</span> (our Lord).</p>
+
+@foreach (var dua in Quran.GetRabbanaDuas())
+{
+    @foreach (var ayah in Quran.GetAyahRange(dua.ToString()))
+    {
+        <VerseCard @key="(ayah.SurahNumber, ayah.AyahNumber, Settings.Edition)" Ayah="ayah" ShowSurahName="true" />
+    }
+}

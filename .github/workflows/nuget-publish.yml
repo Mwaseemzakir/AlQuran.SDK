@@ -19,7 +19,7 @@ jobs:
     runs-on: ubuntu-latest
 
     env:
-      PROJECT_PATH: src/AlQuran.SDK/AlQuran.SDK.csproj
+      SOLUTION_PATH: AlQuran.SDK.slnx
       PACKAGE_SOURCE: https://api.nuget.org/v3/index.json
 
     steps:
@@ -28,10 +28,13 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Set up .NET 8
+      - name: Set up .NET
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: 8.0.x
+          # .NET 10 SDK builds everything (the Blazor demo targets net10.0); the .NET 8 runtime runs the tests.
+          dotnet-version: |
+            8.0.x
+            10.0.x
 
       - name: Resolve and validate version
         id: version
@@ -60,16 +63,27 @@ jobs:
       - name: Test
         run: dotnet test --configuration Release --no-build --verbosity normal -p:Version="$PACKAGE_VERSION"
 
-      - name: Pack package and symbols
-        run: dotnet pack "$PROJECT_PATH" --configuration Release --no-build --output nupkgs -p:PackageVersion="$PACKAGE_VERSION" -p:ContinuousIntegrationBuild=true
+      # Packs every packable project: AlQuran.SDK (metapackage), AlQuran.SDK.Core, the translation
+      # packages, the DI extension, AlQuran.Cli, AlQuran.Mcp, and AlQuran.Templates.
+      - name: Pack packages and symbols
+        run: dotnet pack "$SOLUTION_PATH" --configuration Release --no-build --output nupkgs -p:PackageVersion="$PACKAGE_VERSION" -p:ContinuousIntegrationBuild=true
 
-      - name: Push package
+      - name: Check the MCP server manifest version
+        shell: bash
+        run: |
+          if ! grep -q "\"version\": \"$PACKAGE_VERSION\"" src/AlQuran.Mcp/.mcp/server.json; then
+            echo "src/AlQuran.Mcp/.mcp/server.json must list version $PACKAGE_VERSION" >&2
+            exit 1
+          fi
+
+      # Pushes every package; each .snupkg symbol package is pushed with its .nupkg.
+      - name: Push packages
         run: dotnet nuget push "nupkgs/*.nupkg" --api-key "${{ secrets.NUGET_API_KEY }}" --source "$PACKAGE_SOURCE" --skip-duplicate
 
       - name: Upload release artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: AlQuran.SDK-${{ steps.version.outputs.value }}
+          name: AlQuran.SDK-packages-${{ steps.version.outputs.value }}
           path: |
             nupkgs/*.nupkg
             nupkgs/*.snupkg

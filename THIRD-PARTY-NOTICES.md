@@ -1,6 +1,6 @@
 # Third-party data notices
 
-AlQuran.SDK contains Quran text, transliteration, translation, and verse metadata that was retrieved from the [Al Quran Cloud API](https://alquran.cloud/api). The original AlQuran.SDK source code is MIT-licensed; that license does not grant ownership of third-party religious text or translations.
+AlQuran.SDK and its translation packages contain Quran text, transliteration, translation, and verse metadata that was retrieved from the [Al Quran Cloud API](https://alquran.cloud/api). The original AlQuran.SDK source code is MIT-licensed; that license does not grant ownership of third-party religious text or translations.
 
 ## Upstream service
 
@@ -25,5 +25,21 @@ The upstream terms state that Quran text must not be altered or mixed with other
 | Urdu | `ur.jalandhry` | Fateh Muhammad Jalandhry |
 | Urdu | `ur.junagarhi` | Muhammad Junagarhi |
 | Urdu | `ur.maududi` | Abul A'ala Maududi |
+| Indonesian | `id.indonesian` | Indonesian Ministry of Religious Affairs |
+| Turkish | `tr.diyanet` | Diyanet İşleri |
+| Bengali | `bn.bengali` | Muhiuddin Khan |
+| French | `fr.hamidullah` | Muhammad Hamidullah |
+| Malay | `ms.basmeih` | Abdullah Muhammad Basmeih |
+| Persian | `fa.makarem` | Naser Makarem Shirazi |
+| Hindi | `hi.hindi` | Suhel Farooq Khan and Saifur Rahman Nadwi |
+| Spanish | `es.cortes` | Julio Cortés |
+| German | `de.bubenheim` | A. S. F. Bubenheim and N. Elyas |
+| Russian | `ru.kuliev` | Elmir Kuliev |
+
+Ruku and Manzil numbers come from the same Al Quran Cloud editions.
+
+## Recitation audio
+
+AlQuran.SDK does not bundle audio. `Quran.GetAudioUrl` and related methods build links to recitations hosted on the Islamic Network CDN (`https://cdn.islamic.network/quran/`), the audio source used by Al Quran Cloud. Rights in recitations remain with the reciters and their publishers; applications that play them should credit the reciter.
 
 Copyright and other rights in individual translations remain with their respective rights-holders where applicable. Applications redistributing or displaying this data should retain translator attribution and review the upstream terms for their use case.

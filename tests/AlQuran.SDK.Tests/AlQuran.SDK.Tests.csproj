@@ -9,6 +9,7 @@
 
   <ItemGroup>
     <PackageReference Include="FluentAssertions" Version="8.2.0" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="8.0.1" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.13.0" />
     <PackageReference Include="xunit" Version="2.9.3" />
     <PackageReference Include="xunit.runner.visualstudio" Version="3.0.2">
@@ -18,7 +19,9 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\src\AlQuran.SDK\AlQuran.SDK.csproj" />
+    <ProjectReference Include="..\..\src\AlQuran.SDK.Core\AlQuran.SDK.Core.csproj" />
+    <ProjectReference Include="..\..\src\Translations\AlQuran.SDK.Translations.All\AlQuran.SDK.Translations.All.csproj" />
+    <ProjectReference Include="..\..\src\AlQuran.SDK.Extensions.DependencyInjection\AlQuran.SDK.Extensions.DependencyInjection.csproj" />
   </ItemGroup>
 
 </Project>

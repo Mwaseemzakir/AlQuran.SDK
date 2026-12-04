@@ -1,0 +1,61 @@
+@page "/search"
+@inject IQuranService Quran
+@inject ReaderSettings Settings
+
+<PageTitle>Search - AlQuran.SDK demo</PageTitle>
+
+<h1>Search</h1>
+<p>Type Arabic to search the Arabic text (diacritics are ignored), or any other language to search the selected translation.</p>
+
+<form class="search" @onsubmit="() => Run(1)">
+    <input placeholder="e.g. mercy, patience, الرحمن" @bind="query" />
+    <button type="submit">Search</button>
+</form>
+
+@if (total is not null)
+{
+    <p class="summary">@total result(s)@(pages > 1 ? $", page {page} of {pages}" : "")</p>
+
+    @foreach (var (surah, ayah) in hits)
+    {
+        <VerseCard @key="(surah, ayah, Settings.Edition)" Ayah="Quran.GetAyah(surah, ayah)" ShowSurahName="true" />
+    }
+
+    @if (pages > 1)
+    {
+        <nav class="pager">
+            <button disabled="@(page <= 1)" @onclick="() => Run(page - 1)">← Previous</button>
+            <button disabled="@(page >= pages)" @onclick="() => Run(page + 1)">Next →</button>
+        </nav>
+    }
+}
+
+@code {
+    private const int PageSize = 20;
+    private string query = "";
+    private int page = 1, pages;
+    private int? total;
+    private List<(int Surah, int Ayah)> hits = new();
+
+    private void Run(int pageNumber)
+    {
+        if (string.IsNullOrWhiteSpace(query))
+            return;
+
+        page = pageNumber;
+        bool arabic = query.Any(c => c >= (char)0x0600 && c <= (char)0x06FF);
+
+        if (arabic)
+        {
+            var result = Quran.SearchPaged(query, page, PageSize);
+            (total, pages) = (result.TotalCount, result.TotalPages);
+            hits = result.Items.Select(r => (r.SurahNumber, r.AyahNumber)).ToList();
+        }
+        else
+        {
+            var result = Quran.SearchTranslationPaged(query, Settings.Edition, page, PageSize);
+            (total, pages) = (result.TotalCount, result.TotalPages);
+            hits = result.Items.Select(r => (r.SurahNumber, r.AyahNumber)).ToList();
+        }
+    }
+}

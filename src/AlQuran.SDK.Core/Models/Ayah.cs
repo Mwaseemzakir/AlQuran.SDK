@@ -38,6 +38,22 @@ public sealed class Ayah
     public int HizbQuarter { get; }
 
     /// <summary>
+    /// The Ruku (section) this Ayah belongs to, numbered across the whole Quran (1-556).
+    /// </summary>
+    public int Ruku { get; }
+
+    /// <summary>
+    /// The Manzil (one of seven weekly reading portions) this Ayah belongs to (1-7).
+    /// </summary>
+    public int Manzil { get; }
+
+    /// <summary>
+    /// The position of this Ayah in the whole Quran, from 1 (Al-Fatiha 1:1) to 6236 (An-Nas 114:6).
+    /// Audio CDNs and many Quran APIs identify verses by this number.
+    /// </summary>
+    public int GlobalNumber { get; internal set; }
+
+    /// <summary>
     /// Whether this Ayah contains a Sajda (prostration) mark.
     /// </summary>
     public bool HasSajda { get; internal set; }
@@ -48,7 +64,7 @@ public sealed class Ayah
     /// </summary>
     internal string NormalizedText { get; }
 
-    internal Ayah(int surahNumber, int ayahNumber, string text, int juz = 0, int page = 0, int hizbQuarter = 0)
+    internal Ayah(int surahNumber, int ayahNumber, string text, int juz = 0, int page = 0, int hizbQuarter = 0, int ruku = 0, int manzil = 0)
     {
         SurahNumber = surahNumber;
         AyahNumber = ayahNumber;
@@ -56,6 +72,8 @@ public sealed class Ayah
         Juz = juz;
         Page = page;
         HizbQuarter = hizbQuarter;
+        Ruku = ruku;
+        Manzil = manzil;
         NormalizedText = text.NormalizeForSearch();
     }
 

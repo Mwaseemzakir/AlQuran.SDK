@@ -1,14 +1,20 @@
+using System.IO.Compression;
 using System.Net.Http.Json;
 using System.Text.Encodings.Web;
 using System.Text.Json;
 
 /// <summary>
-/// Tool to fetch Quran text data and translations from the alquran.cloud API
-/// and generate embedded JSON resource files for the AlQuran.SDK NuGet package.
-/// 
-/// Usage: dotnet run
-/// Output: JSON files will be created in src/AlQuran.SDK/Data/Resources/
+/// Fetches Quran text and translations from the alquran.cloud API and writes the gzip-compressed
+/// JSON resources embedded by AlQuran.SDK.Core and the AlQuran.SDK.Translations.* packages.
+///
+/// Usage:
+///   dotnet run --project tools/QuranDataFetcher               fetch only missing files
+///   dotnet run --project tools/QuranDataFetcher -- --force    re-download everything
+///   dotnet run --project tools/QuranDataFetcher -- en.sahih   fetch selected editions only
 /// </summary>
+
+var force = args.Contains("--force");
+var selected = args.Where(a => !a.StartsWith("--", StringComparison.Ordinal)).ToHashSet(StringComparer.OrdinalIgnoreCase);
 
 var httpClient = new HttpClient
 {
@@ -16,172 +22,170 @@ var httpClient = new HttpClient
     Timeout = TimeSpan.FromMinutes(5)
 };
 
-var outputDir = Path.GetFullPath(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "..", "..", "..", "..", "..", "src", "AlQuran.SDK", "Data", "Resources"));
-Directory.CreateDirectory(outputDir);
+var repoRoot = FindRepoRoot(AppContext.BaseDirectory);
+var coreResources = Path.Combine(repoRoot, "src", "AlQuran.SDK.Core", "Data", "Resources");
+var translationsRoot = Path.Combine(repoRoot, "src", "Translations");
 
 Console.WriteLine("=== AlQuran Data Fetcher ===");
-Console.WriteLine($"Output directory: {outputDir}");
+Console.WriteLine($"Repository: {repoRoot}");
 Console.WriteLine();
 
-// --- Arabic Script Editions ---
 Console.WriteLine("--- Arabic Script Editions ---");
-await FetchArabicEdition("quran-simple", "quran_simple.json", "Simple Arabic (without tashkeel)");
-await FetchArabicEdition("quran-uthmani", "quran_uthmani.json", "Uthmani (with tashkeel)");
+await FetchArabicEdition("quran-simple", Path.Combine(coreResources, "quran_simple.json.gz"));
+await FetchArabicEdition("quran-uthmani", Path.Combine(coreResources, "quran_uthmani.json.gz"));
 
-// --- Translation Editions ---
 Console.WriteLine();
 Console.WriteLine("--- Translation Editions ---");
 
-var translationEditions = new (string apiId, string filename, string description)[]
+// Keep in sync with src/AlQuran.SDK.Core/Data/TranslationCatalog.cs
+var translationEditions = new (string ApiId, string Package, string Resource)[]
 {
-    // English
-    ("en.sahih",           "en_sahih.json",           "English - Saheeh International"),
-    ("en.yusufali",        "en_yusufali.json",        "English - Abdullah Yusuf Ali"),
-    ("en.pickthall",       "en_pickthall.json",       "English - M. Pickthall"),
-    ("en.itani",           "en_itani.json",            "English - Clear Quran (Talal Itani)"),
-    ("en.maududi",         "en_maududi.json",         "English - Abul Ala Maududi"),
-    ("en.transliteration", "en_transliteration.json", "English - Transliteration"),
-
-    // Urdu
-    ("ur.jalandhry",       "ur_jalandhry.json",       "Urdu - Fateh Muhammad Jalandhry"),
-    ("ur.junagarhi",       "ur_junagarhi.json",       "Urdu - Muhammad Junagarhi"),
-    ("ur.maududi",         "ur_maududi.json",         "Urdu - Abul A'ala Maududi"),
+    ("en.sahih",           "English",    "en_sahih"),
+    ("en.yusufali",        "English",    "en_yusufali"),
+    ("en.pickthall",       "English",    "en_pickthall"),
+    ("en.itani",           "English",    "en_itani"),
+    ("en.maududi",         "English",    "en_maududi"),
+    ("en.transliteration", "English",    "en_transliteration"),
+    ("ur.jalandhry",       "Urdu",       "ur_jalandhry"),
+    ("ur.junagarhi",       "Urdu",       "ur_junagarhi"),
+    ("ur.maududi",         "Urdu",       "ur_maududi"),
+    ("id.indonesian",      "Indonesian", "id_indonesian"),
+    ("tr.diyanet",         "Turkish",    "tr_diyanet"),
+    ("bn.bengali",         "Bengali",    "bn_bengali"),
+    ("fr.hamidullah",      "French",     "fr_hamidullah"),
+    ("ms.basmeih",         "Malay",      "ms_basmeih"),
+    ("fa.makarem",         "Persian",    "fa_makarem"),
+    ("hi.hindi",           "Hindi",      "hi_hindi"),
+    ("es.cortes",          "Spanish",    "es_cortes"),
+    ("de.bubenheim",       "German",     "de_bubenheim"),
+    ("ru.kuliev",          "Russian",    "ru_kuliev"),
 };
 
-foreach (var (apiId, filename, description) in translationEditions)
+foreach (var (apiId, package, resource) in translationEditions)
 {
-    await FetchTranslation(apiId, filename, description);
+    var output = Path.Combine(translationsRoot, $"AlQuran.SDK.Translations.{package}", "Resources", $"{resource}.json.gz");
+    await FetchTranslation(apiId, output);
 }
 
 Console.WriteLine();
-Console.WriteLine("Done! All data files have been generated.");
-Console.WriteLine("Rebuild the AlQuran.SDK project to embed the new resource files.");
+Console.WriteLine("Done. Rebuild the solution to embed the new resource files.");
 
-// ====================
-// Fetch Arabic edition (with Juz/Page/HizbQuarter metadata)
-// ====================
-async Task FetchArabicEdition(string edition, string filename, string description)
+bool ShouldFetch(string edition, string outputPath)
 {
-    Console.WriteLine($"Fetching {description}...");
+    if (selected.Count > 0 && !selected.Contains(edition))
+        return false;
 
-    var outputPath = Path.Combine(outputDir, filename);
-    var allAyahs = new List<AyahEntry>();
-
-    try
+    if (File.Exists(outputPath) && !force && selected.Count == 0)
     {
-        var response = await httpClient.GetFromJsonAsync<ApiResponse>($"quran/{edition}");
-
-        if (response?.Data?.Surahs == null)
-        {
-            Console.WriteLine($"  ERROR: Failed to fetch data for {edition}");
-            return;
-        }
-
-        foreach (var surah in response.Data.Surahs)
-        {
-            foreach (var ayah in surah.Ayahs)
-            {
-                allAyahs.Add(new AyahEntry
-                {
-                    Surah = surah.Number,
-                    Ayah = ayah.NumberInSurah,
-                    Text = ayah.Text,
-                    Juz = ayah.Juz,
-                    Page = ayah.Page,
-                    HizbQuarter = ayah.HizbQuarter
-                });
-            }
-
-            Console.Write($"\r  Processed: {surah.Number}/114 surahs");
-        }
-
-        Console.WriteLine();
-        await WriteJson(outputPath, filename, allAyahs, allAyahs.Count);
+        Console.WriteLine($"  {edition}: SKIPPED (exists). Use --force to re-download.");
+        return false;
     }
-    catch (Exception ex)
-    {
-        Console.WriteLine($"  ERROR: {ex.Message}");
-    }
+
+    return true;
 }
 
-// ====================
-// Fetch translation edition (text only — surah, ayah, text)
-// ====================
-async Task FetchTranslation(string edition, string filename, string description)
+async Task<ApiResponse?> Download(string edition)
 {
-    Console.WriteLine($"Fetching {description}...");
-
-    var outputPath = Path.Combine(outputDir, filename);
-
-    // Skip if already exists (use --force to override)
-    if (File.Exists(outputPath) && !args.Contains("--force"))
+    Console.Write($"  {edition}: downloading...");
+    var response = await httpClient.GetFromJsonAsync<ApiResponse>($"quran/{edition}");
+    if (response?.Data?.Surahs == null || response.Data.Surahs.Count != 114)
     {
-        var existing = new FileInfo(outputPath);
-        Console.WriteLine($"  SKIPPED (exists: {existing.Length / 1024}KB). Use --force to re-download.");
+        Console.WriteLine(" ERROR: unexpected response.");
+        return null;
+    }
+
+    return response;
+}
+
+async Task FetchArabicEdition(string edition, string outputPath)
+{
+    if (!ShouldFetch(edition, outputPath))
+        return;
+
+    var response = await Download(edition);
+    if (response == null)
+        return;
+
+    var entries = response.Data.Surahs
+        .SelectMany(s => s.Ayahs.Select(a => new AyahEntry
+        {
+            Surah = s.Number,
+            Ayah = a.NumberInSurah,
+            Text = Clean(a.Text),
+            Juz = a.Juz,
+            Page = a.Page,
+            HizbQuarter = a.HizbQuarter,
+            Ruku = a.Ruku,
+            Manzil = a.Manzil
+        }))
+        .ToList();
+
+    await WriteCompressedJson(outputPath, entries, entries.Count);
+}
+
+async Task FetchTranslation(string edition, string outputPath)
+{
+    if (!ShouldFetch(edition, outputPath))
+        return;
+
+    var response = await Download(edition);
+    if (response == null)
+        return;
+
+    var entries = response.Data.Surahs
+        .SelectMany(s => s.Ayahs.Select(a => new TranslationEntry
+        {
+            Surah = s.Number,
+            Ayah = a.NumberInSurah,
+            Text = Clean(a.Text)
+        }))
+        .ToList();
+
+    await WriteCompressedJson(outputPath, entries, entries.Count);
+}
+
+async Task WriteCompressedJson<T>(string outputPath, T data, int count)
+{
+    if (count != 6236)
+    {
+        Console.WriteLine($" ERROR: expected 6236 Ayahs but received {count}. Nothing written.");
         return;
     }
 
-    var allTranslations = new List<TranslationEntry>();
-
-    try
-    {
-        var response = await httpClient.GetFromJsonAsync<ApiResponse>($"quran/{edition}");
-
-        if (response?.Data?.Surahs == null)
-        {
-            Console.WriteLine($"  ERROR: Failed to fetch data for {edition}");
-            return;
-        }
-
-        foreach (var surah in response.Data.Surahs)
-        {
-            foreach (var ayah in surah.Ayahs)
-            {
-                allTranslations.Add(new TranslationEntry
-                {
-                    Surah = surah.Number,
-                    Ayah = ayah.NumberInSurah,
-                    Text = ayah.Text
-                });
-            }
-
-            Console.Write($"\r  Processed: {surah.Number}/114 surahs");
-        }
-
-        Console.WriteLine();
-        await WriteJson(outputPath, filename, allTranslations, allTranslations.Count);
-    }
-    catch (Exception ex)
-    {
-        Console.WriteLine($"  ERROR: {ex.Message}");
-    }
-}
-
-// ====================
-// Shared helper: write JSON to file
-// ====================
-async Task WriteJson<T>(string outputPath, string filename, T data, int count)
-{
     var jsonOptions = new JsonSerializerOptions
     {
         WriteIndented = false,
         Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping
     };
 
-    var json = JsonSerializer.Serialize(data, jsonOptions);
-    await File.WriteAllTextAsync(outputPath, json);
+    Directory.CreateDirectory(Path.GetDirectoryName(outputPath)!);
 
-    var fileInfo = new FileInfo(outputPath);
-    Console.WriteLine($"  Written: {filename} ({fileInfo.Length / 1024}KB, {count} entries)");
+    // GZipStream writes no timestamp, so identical input always produces identical bytes.
+    await using (var file = File.Create(outputPath))
+    await using (var gzip = new GZipStream(file, CompressionLevel.SmallestSize))
+    {
+        await JsonSerializer.SerializeAsync(gzip, data, jsonOptions);
+    }
+
+    Console.WriteLine($" written {Path.GetFileName(outputPath)} ({new FileInfo(outputPath).Length / 1024} KB, {count} Ayahs)");
 }
 
-// ====================
-// API response models
-// ====================
+// The API prefixes some texts with a byte-order mark, which must not become part of the Quran text.
+static string Clean(string text) => text.Replace("\uFEFF", string.Empty).Trim();
+
+static string FindRepoRoot(string start)
+{
+    var dir = new DirectoryInfo(start);
+    while (dir != null && !File.Exists(Path.Combine(dir.FullName, "AlQuran.SDK.slnx")))
+        dir = dir.Parent;
+
+    return dir?.FullName ?? throw new InvalidOperationException("Could not find AlQuran.SDK.slnx above " + start);
+}
+
 record ApiResponse(ApiData Data);
 record ApiData(List<ApiSurah> Surahs);
 record ApiSurah(int Number, List<ApiAyah> Ayahs);
-record ApiAyah(int NumberInSurah, string Text, int Juz, int Page, int HizbQuarter);
+record ApiAyah(int NumberInSurah, string Text, int Juz, int Page, int HizbQuarter, int Ruku, int Manzil);
 
 class AyahEntry
 {
@@ -191,6 +195,8 @@ class AyahEntry
     public int Juz { get; set; }
     public int Page { get; set; }
     public int HizbQuarter { get; set; }
+    public int Ruku { get; set; }
+    public int Manzil { get; set; }
 }
 
 class TranslationEntry

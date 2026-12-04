@@ -1,0 +1,45 @@
+@page "/plan"
+@inject IQuranService Quran
+
+<PageTitle>Reading plan - AlQuran.SDK demo</PageTitle>
+
+<h1>Reading plan</h1>
+<p>Finish the whole Quran in a number of days. Each day covers whole Mushaf pages.</p>
+
+<label class="days">
+    Days
+    <input type="number" min="1" max="604" @bind="days" @bind:event="oninput" />
+</label>
+<div class="presets">
+    <button @onclick="() => days = 7">A week</button>
+    <button @onclick="() => days = 30">Ramadan (30)</button>
+    <button @onclick="() => days = 60">Two months</button>
+    <button @onclick="() => days = 365">A year</button>
+</div>
+
+@if (days is >= 1 and <= 604)
+{
+    <table class="plan">
+        <thead><tr><th>Day</th><th>Pages</th><th>From</th><th>To</th><th>Verses</th></tr></thead>
+        <tbody>
+            @foreach (var d in Quran.GetReadingPlan(days))
+            {
+                <tr>
+                    <td>@d.Day</td>
+                    <td>@d.StartPage-@d.EndPage</td>
+                    <td><a href="surah/@d.StartSurah#v@(d.StartSurah)-@(d.StartAyah)">@Quran.GetSurah(d.StartSurah).EnglishName @d.StartSurah:@d.StartAyah</a></td>
+                    <td>@Quran.GetSurah(d.EndSurah).EnglishName @d.EndSurah:@d.EndAyah</td>
+                    <td>@d.AyahCount</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+else
+{
+    <p>Choose between 1 and 604 days.</p>
+}
+
+@code {
+    private int days = 30;
+}

@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk.BlazorWebAssembly">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <OverrideHtmlAssetPlaceholders>true</OverrideHtmlAssetPlaceholders>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" Version="10.0.15" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.DevServer" Version="10.0.15" PrivateAssets="all" />
+  </ItemGroup>
+
+  <!--
+    A few languages keep the download small. Apps that install the NuGet packages get the trimming
+    root automatically from each package; project references need it spelled out.
+  -->
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\AlQuran.SDK.Core\AlQuran.SDK.Core.csproj" />
+    <ProjectReference Include="..\..\src\AlQuran.SDK.Extensions.DependencyInjection\AlQuran.SDK.Extensions.DependencyInjection.csproj" />
+    <ProjectReference Include="..\..\src\Translations\AlQuran.SDK.Translations.English\AlQuran.SDK.Translations.English.csproj" />
+    <ProjectReference Include="..\..\src\Translations\AlQuran.SDK.Translations.Urdu\AlQuran.SDK.Translations.Urdu.csproj" />
+    <ProjectReference Include="..\..\src\Translations\AlQuran.SDK.Translations.Indonesian\AlQuran.SDK.Translations.Indonesian.csproj" />
+    <ProjectReference Include="..\..\src\Translations\AlQuran.SDK.Translations.Turkish\AlQuran.SDK.Translations.Turkish.csproj" />
+    <ProjectReference Include="..\..\src\Translations\AlQuran.SDK.Translations.French\AlQuran.SDK.Translations.French.csproj" />
+    <TrimmerRootAssembly Include="AlQuran.SDK.Translations.English;AlQuran.SDK.Translations.Urdu;AlQuran.SDK.Translations.Indonesian;AlQuran.SDK.Translations.Turkish;AlQuran.SDK.Translations.French" />
+  </ItemGroup>
+
+</Project>

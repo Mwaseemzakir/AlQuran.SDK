@@ -2,56 +2,25 @@
 
   <PropertyGroup>
     <TargetFrameworks>net8.0;netstandard2.0;net462</TargetFrameworks>
-    <LangVersion>latest</LangVersion>
-    <Nullable>enable</Nullable>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <Title>AlQuran.SDK - Offline Quran Library for .NET</Title>
-    <Authors>Muhammad Waseem</Authors>
-    <Description>Offline Quran library for .NET and C#. Access all 6,236 Ayahs in Uthmani and Simple Arabic, search by Surah, Juz, page, and Hizb, and use nine built-in English and Urdu translations without an API key or network connection.</Description>
-    <Version>1.1.0</Version>
+    <!-- The assembly keeps the AlQuran.SDK name so code compiled against AlQuran.SDK 1.x keeps working. -->
+    <AssemblyName>AlQuran.SDK</AssemblyName>
+    <RootNamespace>AlQuran.SDK</RootNamespace>
     <AssemblyVersion>1.0.0.0</AssemblyVersion>
-    <FileVersion>1.1.0.0</FileVersion>
-    <PackageProjectUrl>https://github.com/Mwaseemzakir/AlQuran.SDK</PackageProjectUrl>
-    <RepositoryUrl>https://github.com/Mwaseemzakir/AlQuran.SDK</RepositoryUrl>
-    <RepositoryType>git</RepositoryType>
-    <PublishRepositoryUrl>true</PublishRepositoryUrl>
-    <EmbedUntrackedSources>true</EmbedUntrackedSources>
-    <Copyright>Copyright (c) Muhammad Waseem 2026</Copyright>
-    <NeutralLanguage>en</NeutralLanguage>
-    <PackageLicenseFile>LICENSE.txt</PackageLicenseFile>
-    <PackageTags>quran;koran;holy;islam;islamic;dotnet;csharp;offline;api;aspnet;aspnetcore;blazor;maui;arabic;english;urdu;translation;translations;mushaf;surah;ayah;verse;juz;para;hizb;sajda;quran-api;quran-data;quran-library</PackageTags>
-    <PackageId>AlQuran.SDK</PackageId>
+    <IsAotReady>true</IsAotReady>
+    <PackageId>AlQuran.SDK.Core</PackageId>
+    <Title>AlQuran.SDK.Core - Lightweight Offline Quran Library for .NET</Title>
+    <Description>Lightweight offline Quran library for .NET and C#. All 6,236 Ayahs in Uthmani and Simple Arabic, navigation by Surah, Juz, page, Hizb, Ruku, and Manzil, Arabic search, audio recitation URLs, and reading plans. About 600 KB of compressed data, trimming and Native AOT compatible. Add AlQuran.SDK.Translations.* packages for translations, or install AlQuran.SDK for English and Urdu included.</Description>
+    <PackageTags>quran;koran;holy;islam;islamic;muslim;dotnet;csharp;offline;arabic;uthmani;mushaf;surah;ayah;verse;juz;para;hizb;ruku;manzil;sajda;recitation;audio;reciter;blazor;maui;aot;trimming;quran-api;quran-data;quran-library</PackageTags>
     <PackageReadmeFile>README.md</PackageReadmeFile>
-    <PackageIcon>icon.png</PackageIcon>
-    <PackageReleaseNotes>See https://github.com/Mwaseemzakir/AlQuran.SDK/blob/master/CHANGELOG.md</PackageReleaseNotes>
-    <GenerateDocumentationFile>true</GenerateDocumentationFile>
-    <IncludeSymbols>true</IncludeSymbols>
-    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
-    <DebugType>portable</DebugType>
   </PropertyGroup>
 
   <ItemGroup>
-    <None Include="..\..\LICENSE.txt">
-      <Pack>True</Pack>
-      <PackagePath>\</PackagePath>
-    </None>
-    <None Include="..\..\README.md" Pack="true" PackagePath="\" />
-    <None Include="..\..\icon.png" Pack="true" PackagePath="\" />
-    <None Include="..\..\CHANGELOG.md" Pack="true" PackagePath="\" />
-    <None Include="..\..\THIRD-PARTY-NOTICES.md" Pack="true" PackagePath="\" />
+    <None Include="README.md" Pack="true" PackagePath="\" />
+    <None Include="$(RepoRoot)CHANGELOG.md" Pack="true" PackagePath="\" Visible="false" />
   </ItemGroup>
 
   <ItemGroup>
-    <EmbeddedResource Include="Data\Resources\*.json" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <PackageReference Include="DotNet.ReproducibleBuilds" Version="1.1.1">
-      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-      <PrivateAssets>all</PrivateAssets>
-    </PackageReference>
-    <PackageReference Include="Microsoft.SourceLink.GitHub" Version="8.0.0" PrivateAssets="all" />
-    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+    <EmbeddedResource Include="Data\Resources\*.json.gz" LogicalName="AlQuran.SDK.Data.Resources.%(Filename)%(Extension)" />
   </ItemGroup>
 
   <ItemGroup Condition="'$(TargetFramework)' == 'netstandard2.0' Or '$(TargetFramework)' == 'net462'">
@@ -59,9 +28,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleTo">
-      <_Parameter1>AlQuran.SDK.Tests</_Parameter1>
-    </AssemblyAttribute>
+    <InternalsVisibleTo Include="AlQuran.SDK.Tests" />
   </ItemGroup>
 
 </Project>

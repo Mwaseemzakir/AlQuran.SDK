@@ -8,18 +8,20 @@ namespace AlQuran.SDK.Data;
 /// </summary>
 internal static class ManzilMetadata
 {
-    // Manzil boundaries based on traditional scholarly division
+    // The traditional seven Manzils, remembered by the mnemonic "Fami bi shawq" (فمي بشوق): each one
+    // starts at the beginning of the Surah whose initial letter is in the mnemonic. These boundaries
+    // match the Manzil numbers in the embedded Tanzil data (see Ayah.Manzil).
     // Format: number, startSurah, startAyah, endSurah, endAyah
 
     internal static readonly Manzil[] AllManzils =
     {
-        new(1, 1,  1,   4,  126),  // Al-Fatiha 1:1   to An-Nisa 4:126
-        new(2, 4,  127, 9,  92),   // An-Nisa 4:127   to At-Tawbah 9:92
-        new(3, 9,  93,  16, 128),  // At-Tawbah 9:93  to An-Nahl 16:128
-        new(4, 17, 1,   25, 20),   // Al-Isra 17:1    to Al-Furqan 25:20
-        new(5, 25, 21,  36, 27),   // Al-Furqan 25:21 to Ya-Sin 36:27
-        new(6, 36, 28,  48, 29),   // Ya-Sin 36:28    to Al-Fath 48:29
-        new(7, 49, 1,   114, 6),   // Al-Hujurat 49:1 to An-Nas 114:6
+        new(1, 1,  1, 4,   176),  // Al-Fatiha 1:1      to An-Nisa 4:176
+        new(2, 5,  1, 9,   129),  // Al-Ma'idah 5:1     to At-Tawbah 9:129
+        new(3, 10, 1, 16,  128),  // Yunus 10:1         to An-Nahl 16:128
+        new(4, 17, 1, 25,  77),   // Al-Isra 17:1       to Al-Furqan 25:77
+        new(5, 26, 1, 36,  83),   // Ash-Shu'ara 26:1   to Ya-Sin 36:83
+        new(6, 37, 1, 49,  18),   // As-Saffat 37:1     to Al-Hujurat 49:18
+        new(7, 50, 1, 114, 6),    // Qaf 50:1           to An-Nas 114:6
     };
 
     /// <summary>

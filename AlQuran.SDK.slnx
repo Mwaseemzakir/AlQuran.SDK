@@ -1,9 +1,30 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/AlQuran.SDK.Core/AlQuran.SDK.Core.csproj" />
     <Project Path="src/AlQuran.SDK/AlQuran.SDK.csproj" />
+    <Project Path="src/AlQuran.SDK.Extensions.DependencyInjection/AlQuran.SDK.Extensions.DependencyInjection.csproj" />
+    <Project Path="src/AlQuran.Cli/AlQuran.Cli.csproj" />
+    <Project Path="src/AlQuran.Mcp/AlQuran.Mcp.csproj" />
+    <Project Path="src/AlQuran.Templates/AlQuran.Templates.csproj" />
+  </Folder>
+  <Folder Name="/src/Translations/">
+    <Project Path="src/Translations/AlQuran.SDK.Translations.English/AlQuran.SDK.Translations.English.csproj" />
+    <Project Path="src/Translations/AlQuran.SDK.Translations.Urdu/AlQuran.SDK.Translations.Urdu.csproj" />
+    <Project Path="src/Translations/AlQuran.SDK.Translations.Indonesian/AlQuran.SDK.Translations.Indonesian.csproj" />
+    <Project Path="src/Translations/AlQuran.SDK.Translations.Turkish/AlQuran.SDK.Translations.Turkish.csproj" />
+    <Project Path="src/Translations/AlQuran.SDK.Translations.Bengali/AlQuran.SDK.Translations.Bengali.csproj" />
+    <Project Path="src/Translations/AlQuran.SDK.Translations.French/AlQuran.SDK.Translations.French.csproj" />
+    <Project Path="src/Translations/AlQuran.SDK.Translations.Malay/AlQuran.SDK.Translations.Malay.csproj" />
+    <Project Path="src/Translations/AlQuran.SDK.Translations.Persian/AlQuran.SDK.Translations.Persian.csproj" />
+    <Project Path="src/Translations/AlQuran.SDK.Translations.Hindi/AlQuran.SDK.Translations.Hindi.csproj" />
+    <Project Path="src/Translations/AlQuran.SDK.Translations.Spanish/AlQuran.SDK.Translations.Spanish.csproj" />
+    <Project Path="src/Translations/AlQuran.SDK.Translations.German/AlQuran.SDK.Translations.German.csproj" />
+    <Project Path="src/Translations/AlQuran.SDK.Translations.Russian/AlQuran.SDK.Translations.Russian.csproj" />
+    <Project Path="src/Translations/AlQuran.SDK.Translations.All/AlQuran.SDK.Translations.All.csproj" />
   </Folder>
   <Folder Name="/samples/">
     <Project Path="samples/AlQuran.SDK.Sample/AlQuran.SDK.Sample.csproj" />
+    <Project Path="samples/AlQuran.SDK.BlazorDemo/AlQuran.SDK.BlazorDemo.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/AlQuran.SDK.Tests/AlQuran.SDK.Tests.csproj" />

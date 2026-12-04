@@ -2,11 +2,30 @@
 
 ## Table of Contents
 
+- [Packages](#packages)
 - [Main Entry Point: `Quran` Static Class](#main-entry-point)
+- [Dependency injection: `IQuranService`](#dependency-injection)
 - [Models](#models)
 - [Enums](#enums)
 - [Extensions](#extensions)
 - [Exceptions](#exceptions)
+
+---
+
+## Packages
+
+| Package | Contents |
+|---------|----------|
+| `AlQuran.SDK` | Metapackage: `AlQuran.SDK.Core` + English + Urdu translations (the 1.x contents) |
+| `AlQuran.SDK.Core` | The `AlQuran.SDK.dll` assembly: Arabic text, metadata, every API on this page |
+| `AlQuran.SDK.Translations.<Language>` | One package per language; see [`TranslationEdition`](#translationedition) |
+| `AlQuran.SDK.Translations.All` | Every translation package |
+| `AlQuran.SDK.Extensions.DependencyInjection` | `services.AddAlQuran()` |
+| `AlQuran.Cli` | The `quran` .NET tool |
+| `AlQuran.Mcp` | MCP server for AI assistants |
+| `AlQuran.Templates` | `dotnet new quran-api` |
+
+Translation methods throw `TranslationNotFoundException` naming the package to install when an edition's package is missing.
 
 ---
 
@@ -27,6 +46,7 @@ The primary API for accessing all Quran data. All methods are static — no inst
 | `Quran.TotalPages` | 604 | Total pages in the Madani Mushaf |
 | `Quran.TotalHizbQuarters` | 240 | Total Hizb quarters |
 | `Quran.TotalManzils` | 7 | Total Manzil (weekly) divisions |
+| `Quran.TotalRukus` | 556 | Total Ruku sections (Tanzil count) |
 
 ### Bismillah
 
@@ -94,6 +114,9 @@ The primary API for accessing all Quran data. All methods are static — no inst
 | `Search(string, ScriptType)` | `List<SearchResult>` | Search entire Quran |
 | `Search(string, int, ScriptType)` | `List<SearchResult>` | Search within a Surah |
 | `Search(string, SurahName, ScriptType)` | `List<SearchResult>` | Search by Surah name |
+| `SearchPaged(string, int pageNumber, int pageSize, ScriptType)` | `PagedResult<SearchResult>` | One page of search results (page size 1-1000, default 20) |
+
+Arabic search ignores tashkeel and treats Alef forms (آ أ إ ٱ) as plain Alef, so typing `الرحمن` matches the Uthmani `ٱلرَّحْمَٰنِ`.
 
 ### Translation Methods
 
@@ -106,7 +129,21 @@ The primary API for accessing all Quran data. All methods are static — no inst
 | `GetTranslations(int, int, int, TranslationEdition)` | `List<TranslatedAyah>` | Get translation range |
 | `GetAvailableTranslations()` | `List<TranslationInfo>` | List all translation editions |
 | `GetAvailableTranslations(string)` | `List<TranslationInfo>` | Filter editions by language |
-| `IsTranslationAvailable(TranslationEdition)` | `bool` | Check if edition is available |
+| `IsTranslationAvailable(TranslationEdition)` | `bool` | Check if edition's text loads (loads it) |
+| `GetInstalledTranslations()` | `List<TranslationInfo>` | Editions whose packages are installed (does not load text) |
+| `GetTranslationLanguages()` | `List<string>` | Distinct languages with translations |
+| `GetTranslationInfo(TranslationEdition)` | `TranslationInfo` | Metadata for an edition, including its package |
+| `FindTranslation(string)` | `TranslationInfo?` | Match an enum name, id (`en.sahih`), language (`Urdu`), or code (`ur`) |
+
+### Arabic With Translations
+
+| Method | Returns | Description |
+|--------|---------|-------------|
+| `GetAyahWithTranslations(int, int, params TranslationEdition[])` | `AyahWithTranslations` | Uthmani Arabic plus translations, in the order given |
+| `GetAyahWithTranslations(int, int, ScriptType, params TranslationEdition[])` | `AyahWithTranslations` | Same, choosing the script |
+| `GetAyahsWithTranslations(int, params TranslationEdition[])` | `List<AyahWithTranslations>` | A whole Surah |
+| `GetAyahsWithTranslations(int, ScriptType, params TranslationEdition[])` | `List<AyahWithTranslations>` | A whole Surah, choosing the script |
+| `GetAyahRangeWithTranslations(string, params TranslationEdition[])` | `List<AyahWithTranslations>` | A reference such as `2:255` or `2:1-5` |
 
 ### Translation Search Methods
 
@@ -115,6 +152,9 @@ The primary API for accessing all Quran data. All methods are static — no inst
 | `SearchTranslation(string, TranslationEdition)` | `List<TranslationSearchResult>` | Search entire Quran in translation |
 | `SearchTranslation(string, int, TranslationEdition)` | `List<TranslationSearchResult>` | Search within a Surah |
 | `SearchTranslation(string, SurahName, TranslationEdition)` | `List<TranslationSearchResult>` | Search by Surah name |
+| `SearchTranslations(string, params TranslationEdition[])` | `List<TranslationSearchResult>` | Search several editions, grouped by edition |
+| `SearchAllTranslations(string)` | `List<TranslationSearchResult>` | Search every installed edition |
+| `SearchTranslationPaged(string, TranslationEdition, int pageNumber, int pageSize)` | `PagedResult<TranslationSearchResult>` | One page of translation search results |
 
 ### Page & Hizb Navigation Methods
 
@@ -125,7 +165,50 @@ The primary API for accessing all Quran data. All methods are static — no inst
 | `GetAyahsByHizbQuarter(int, ScriptType)` | `List<Ayah>` | Get Ayahs in a Hizb quarter (1-240) |
 | `GetHizbQuarter(int, int, ScriptType)` | `int` | Get Hizb quarter for Surah:Ayah |
 
+### Ruku Methods
+
+Ruku boundaries follow the Tanzil data (556 Rukus, each within one Surah). `Surah.RukuCount` follows the Indo-Pak Mushaf count (558), which marks one more Ruku in Al-Qasas (28) and in Luqman (31).
+
+| Method | Returns | Description |
+|--------|---------|-------------|
+| `GetRuku(int)` | `Ruku` | Get Ruku by number (1-556) |
+| `GetAllRukus()` | `List<Ruku>` | All 556 Rukus |
+| `GetRukusBySurah(int)` | `List<Ruku>` | A Surah's Rukus |
+| `GetRukuNumber(int, int)` | `int` | Ruku number for Surah:Ayah (0 if invalid) |
+| `GetAyahsByRuku(int, ScriptType)` | `List<Ayah>` | Ayahs in a Ruku |
+| `IsValidRuku(int)` | `bool` | Check 1-556 |
+
+### Global Ayah Numbering
+
+| Method | Returns | Description |
+|--------|---------|-------------|
+| `GetGlobalAyahNumber(int, int)` | `int` | Position in the Quran (1:1 = 1 ... 114:6 = 6236) |
+| `GetAyahByGlobalNumber(int, ScriptType)` | `Ayah` | Ayah at a global position |
+
+### Audio Recitation Methods
+
+URLs point to the Islamic Network CDN. Building a URL needs no network; playing it does.
+
+| Method | Returns | Description |
+|--------|---------|-------------|
+| `GetReciters()` | `List<ReciterInfo>` | All 17 reciters |
+| `GetReciter(Reciter)` | `ReciterInfo` | Reciter metadata |
+| `GetAudioUrl(int, int, Reciter)` | `string` | MP3 for one Ayah (default reciter: Alafasy) |
+| `GetAudioUrl(string, Reciter)` | `string` | MP3 for a reference such as `2:255` |
+| `GetAudioUrls(int, Reciter)` | `List<string>` | One MP3 per Ayah of a Surah |
+| `GetSurahAudioUrl(int, Reciter)` | `string` | One MP3 for the whole Surah, where `ReciterInfo.HasSurahAudio` is true |
+
+### Reading Plans and Duas
+
+| Method | Returns | Description |
+|--------|---------|-------------|
+| `GetReadingPlan(int days)` | `List<ReadingPlanDay>` | Read the whole Quran in 1-604 days, by whole Mushaf pages |
+| `GetReadingPlanAyahs(ReadingPlanDay, ScriptType)` | `List<Ayah>` | The Ayahs for one day |
+| `GetRabbanaDuas()` | `List<VerseReference>` | The 36 supplications that begin with رَبَّنَا, as verse references or ranges |
+
 ### Manzil Methods
+
+Manzils follow the traditional division (Fami bi shawq): they start at Surahs 1, 5, 10, 17, 26, 37, and 50.
 
 | Method | Returns | Description |
 |--------|---------|-------------|
@@ -173,6 +256,17 @@ The primary API for accessing all Quran data. All methods are static — no inst
 
 ---
 
+## Dependency injection
+
+`IQuranService` has one member for every static `Quran` method, so it can be injected and mocked. `QuranService` implements it by forwarding to `Quran`; `QuranService.Instance` is a shared instance.
+
+```csharp
+// AlQuran.SDK.Extensions.DependencyInjection
+builder.Services.AddAlQuran(); // singleton IQuranService; keeps an existing registration
+```
+
+---
+
 ## Models
 
 ### `Surah`
@@ -203,6 +297,9 @@ The primary API for accessing all Quran data. All methods are static — no inst
 | `Juz` | `int` | Juz number |
 | `Page` | `int` | Page number |
 | `HizbQuarter` | `int` | Hizb quarter |
+| `Ruku` | `int` | Ruku number (1-556) |
+| `Manzil` | `int` | Manzil number (1-7) |
+| `GlobalNumber` | `int` | Position in the Quran (1-6236) |
 | `HasSajda` | `bool` | Has Sajda mark |
 
 ### `TranslatedAyah`
@@ -221,9 +318,58 @@ The primary API for accessing all Quran data. All methods are static — no inst
 | `Edition` | `TranslationEdition` | Edition enum value |
 | `Name` | `string` | Display name |
 | `AuthorName` | `string` | Author/translator name |
-| `Language` | `string` | Language (English, Urdu) |
+| `Language` | `string` | Language (English, Urdu, Indonesian, ...) |
+| `LanguageCode` | `string` | ISO 639-1 code (en, ur, id, ...) |
+| `ApiIdentifier` | `string` | Source edition id (en.sahih) |
+| `PackageId` | `string` | NuGet package containing the edition |
 | `Direction` | `string` | Text direction (ltr, rtl) |
 | `Type` | `string` | Type (translation, transliteration) |
+
+### `AyahWithTranslations`
+
+| Member | Type | Description |
+|--------|------|-------------|
+| `SurahNumber`, `AyahNumber` | `int` | Verse location |
+| `Arabic` | `Ayah` | The Arabic Ayah with all metadata |
+| `Translations` | `IReadOnlyList<TranslatedAyah>` | Translations in requested order |
+| `GetTranslation(TranslationEdition)` | `TranslatedAyah?` | One edition, or null if not requested |
+
+### `PagedResult<T>`
+
+| Property | Type | Description |
+|----------|------|-------------|
+| `Items` | `IReadOnlyList<T>` | Items on this page |
+| `PageNumber`, `PageSize` | `int` | The page requested |
+| `TotalCount`, `TotalPages` | `int` | Totals across all pages |
+| `HasPreviousPage`, `HasNextPage` | `bool` | Navigation helpers |
+
+### `Ruku`
+
+| Property | Type | Description |
+|----------|------|-------------|
+| `Number` | `int` | Ruku number (1-556) |
+| `SurahNumber` | `int` | Surah |
+| `NumberInSurah` | `int` | Position within the Surah |
+| `StartAyah`, `EndAyah`, `AyahCount` | `int` | Verse span |
+
+### `ReciterInfo`
+
+| Property | Type | Description |
+|----------|------|-------------|
+| `Reciter` | `Reciter` | Enum value |
+| `EnglishName`, `ArabicName` | `string` | Names |
+| `Identifier` | `string` | CDN edition id (ar.alafasy) |
+| `Bitrate` | `int` | MP3 bitrate (kbps) |
+| `HasSurahAudio` | `bool` | Whole-Surah files available |
+
+### `ReadingPlanDay`
+
+| Property | Type | Description |
+|----------|------|-------------|
+| `Day` | `int` | Day number |
+| `StartPage`, `EndPage`, `PageCount` | `int` | Mushaf pages |
+| `StartSurah`, `StartAyah`, `EndSurah`, `EndAyah` | `int` | First and last verse |
+| `AyahCount` | `int` | Verses that day |
 
 ### `TranslationSearchResult`
 
@@ -336,6 +482,22 @@ The primary API for accessing all Quran data. All methods are static — no inst
 | `UrduJalandhry` | Fateh Muhammad Jalandhry (Urdu) |
 | `UrduJunagarhi` | Muhammad Junagarhi (Urdu) |
 | `UrduMaududi` | Abul Ala Maududi (Urdu) |
+| `IndonesianMinistryOfReligiousAffairs` | Indonesian Ministry of Religious Affairs (`AlQuran.SDK.Translations.Indonesian`) |
+| `TurkishDiyanet` | Diyanet İşleri (`AlQuran.SDK.Translations.Turkish`) |
+| `BengaliMuhiuddinKhan` | Muhiuddin Khan (`AlQuran.SDK.Translations.Bengali`) |
+| `FrenchHamidullah` | Muhammad Hamidullah (`AlQuran.SDK.Translations.French`) |
+| `MalayBasmeih` | Abdullah Muhammad Basmeih (`AlQuran.SDK.Translations.Malay`) |
+| `PersianMakarem` | Naser Makarem Shirazi (`AlQuran.SDK.Translations.Persian`) |
+| `HindiFarooqKhan` | Suhel Farooq Khan and Saifur Rahman Nadwi (`AlQuran.SDK.Translations.Hindi`) |
+| `SpanishCortes` | Julio Cortés (`AlQuran.SDK.Translations.Spanish`) |
+| `GermanBubenheim` | A. S. F. Bubenheim and N. Elyas (`AlQuran.SDK.Translations.German`) |
+| `RussianKuliev` | Elmir Kuliev (`AlQuran.SDK.Translations.Russian`) |
+
+English editions are in `AlQuran.SDK.Translations.English`, Urdu in `AlQuran.SDK.Translations.Urdu`; the `AlQuran.SDK` package includes both.
+
+### `Reciter`
+
+`Alafasy`, `AbdulBasitAbdulSamad`, `AbdurrahmaanAsSudais`, `Husary`, `HusaryMujawwad`, `MaherAlMuaiqly`, `SaoodAshShuraym`, `AbuBakrAshShaatree`, `AhmedAlAjamy`, `HaniArRifai`, `Hudhaify`, `IbrahimAlAkhdar`, `MuhammadAyyoub`, `MuhammadJibreel`, `AbdullahBasfar`, `AymanSowaid`, `Parhizgar`.
 
 ### `SurahName`
 

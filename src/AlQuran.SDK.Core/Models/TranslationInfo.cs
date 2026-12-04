@@ -28,6 +28,17 @@ public sealed class TranslationInfo
     public string Language { get; }
 
     /// <summary>
+    /// The ISO 639-1 language code (e.g., "en", "ur", "id").
+    /// </summary>
+    public string LanguageCode { get; }
+
+    /// <summary>
+    /// The NuGet package that contains this edition's text (e.g., "AlQuran.SDK.Translations.English").
+    /// The edition is available once this package is installed.
+    /// </summary>
+    public string PackageId { get; }
+
+    /// <summary>
     /// The text direction ("ltr" for left-to-right, "rtl" for right-to-left).
     /// </summary>
     public string Direction { get; }
@@ -38,9 +49,9 @@ public sealed class TranslationInfo
     public string Type { get; }
 
     /// <summary>
-    /// The API identifier used by AlQuran Cloud API (e.g., "en.sahih").
+    /// The source edition identifier used by the Al Quran Cloud API and Tanzil (e.g., "en.sahih").
     /// </summary>
-    internal string ApiIdentifier { get; }
+    public string ApiIdentifier { get; }
 
     /// <summary>
     /// The embedded resource file name (without extension).
@@ -54,7 +65,9 @@ public sealed class TranslationInfo
         string name,
         string authorName,
         string language,
+        string languageCode,
         string direction,
+        string packageId,
         string type = "translation")
     {
         Edition = edition;
@@ -63,7 +76,9 @@ public sealed class TranslationInfo
         Name = name;
         AuthorName = authorName;
         Language = language;
+        LanguageCode = languageCode;
         Direction = direction;
+        PackageId = packageId;
         Type = type;
     }
 

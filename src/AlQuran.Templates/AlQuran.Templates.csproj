@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- A template package: dotnet new install AlQuran.Templates, then dotnet new quran-api. -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <PackageType>Template</PackageType>
+    <PackageId>AlQuran.Templates</PackageId>
+    <Title>AlQuran.Templates - dotnet new templates for Quran apps</Title>
+    <Description>Project templates for building Quran apps with AlQuran.SDK. dotnet new quran-api creates an ASP.NET Core minimal API that serves verses, translations in 12 languages, search, audio links, and reading plans, offline.</Description>
+    <PackageTags>quran;koran;islam;islamic;dotnet-new;templates;template;aspnetcore;minimal-api;web-api;offline</PackageTags>
+    <IncludeContentInPack>true</IncludeContentInPack>
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <ContentTargetFolders>content</ContentTargetFolders>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <NoDefaultExcludes>true</NoDefaultExcludes>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <IncludeSymbols>false</IncludeSymbols>
+    <NoWarn>$(NoWarn);NU5128;NU5110;NU5111</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="\" />
+    <Content Include="templates\**\*" Exclude="templates\**\bin\**;templates\**\obj\**" />
+  </ItemGroup>
+
+</Project>

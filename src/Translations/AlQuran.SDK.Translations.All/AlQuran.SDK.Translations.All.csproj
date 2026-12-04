@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <IsTranslationPackage>false</IsTranslationPackage>
+    <PackageId>AlQuran.SDK.Translations.All</PackageId>
+    <Title>AlQuran.SDK.Translations.All - Every offline Quran translation for .NET</Title>
+    <Description>Installs every AlQuran.SDK translation package: English, Urdu, Indonesian, Turkish, Bengali, French, Malay, Persian, Hindi, Spanish, German, Russian. 19 offline Quran translation editions in 12 languages, no API key or network connection.</Description>
+    <PackageTags>quran;koran;islam;islamic;muslim;dotnet;csharp;offline;translation;translations;surah;ayah;verse;multilingual;english;urdu;indonesian;turkish;bengali;french;malay;persian;hindi;spanish;german;russian</PackageTags>
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <NoWarn>$(NoWarn);NU5128</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\AlQuran.SDK.Translations.English\AlQuran.SDK.Translations.English.csproj" />
+    <ProjectReference Include="..\AlQuran.SDK.Translations.Urdu\AlQuran.SDK.Translations.Urdu.csproj" />
+    <ProjectReference Include="..\AlQuran.SDK.Translations.Indonesian\AlQuran.SDK.Translations.Indonesian.csproj" />
+    <ProjectReference Include="..\AlQuran.SDK.Translations.Turkish\AlQuran.SDK.Translations.Turkish.csproj" />
+    <ProjectReference Include="..\AlQuran.SDK.Translations.Bengali\AlQuran.SDK.Translations.Bengali.csproj" />
+    <ProjectReference Include="..\AlQuran.SDK.Translations.French\AlQuran.SDK.Translations.French.csproj" />
+    <ProjectReference Include="..\AlQuran.SDK.Translations.Malay\AlQuran.SDK.Translations.Malay.csproj" />
+    <ProjectReference Include="..\AlQuran.SDK.Translations.Persian\AlQuran.SDK.Translations.Persian.csproj" />
+    <ProjectReference Include="..\AlQuran.SDK.Translations.Hindi\AlQuran.SDK.Translations.Hindi.csproj" />
+    <ProjectReference Include="..\AlQuran.SDK.Translations.Spanish\AlQuran.SDK.Translations.Spanish.csproj" />
+    <ProjectReference Include="..\AlQuran.SDK.Translations.German\AlQuran.SDK.Translations.German.csproj" />
+    <ProjectReference Include="..\AlQuran.SDK.Translations.Russian\AlQuran.SDK.Translations.Russian.csproj" />
+  </ItemGroup>
+
+</Project>

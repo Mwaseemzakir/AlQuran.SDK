@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <!-- Run on whatever .NET 8+ runtime is installed. -->
+    <RollForward>Major</RollForward>
+    <PackAsTool>true</PackAsTool>
+    <ToolCommandName>quran</ToolCommandName>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <IncludeSymbols>false</IncludeSymbols>
+    <PackageId>AlQuran.Cli</PackageId>
+    <Title>AlQuran.Cli - Read, search, and listen to the Quran from your terminal</Title>
+    <Description>A .NET global tool for the Quran in your terminal: dotnet tool install -g AlQuran.Cli, then quran 2:255. Read verses in Arabic with translations in 12 languages, search, get recitation audio links, and build reading plans. Works offline, built on AlQuran.SDK.</Description>
+    <PackageTags>quran;koran;islam;islamic;dotnet-tool;cli;terminal;command-line;offline;arabic;translation;recitation</PackageTags>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\AlQuran.SDK.Core\AlQuran.SDK.Core.csproj" />
+    <ProjectReference Include="..\Translations\AlQuran.SDK.Translations.All\AlQuran.SDK.Translations.All.csproj" />
+  </ItemGroup>
+
+</Project>

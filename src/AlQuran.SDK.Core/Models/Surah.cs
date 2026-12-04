@@ -43,7 +43,9 @@ public sealed class Surah
     public int RevelationOrder { get; }
 
     /// <summary>
-    /// The number of Rukus (sections) in this Surah.
+    /// The number of Rukus (sections) in this Surah, as marked in the Indo-Pak Mushaf (558 in total).
+    /// Ruku navigation (<see cref="Quran.GetRukusBySurah(int)"/>) follows the Tanzil data instead, which
+    /// marks 556 Rukus: one fewer in Al-Qasas (28) and in Luqman (31).
     /// </summary>
     public int RukuCount { get; }
 

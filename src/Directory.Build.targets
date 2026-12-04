@@ -1,0 +1,9 @@
+<Project>
+
+  <!-- Trimming and Native AOT analysis is only defined for .NET 6+ target frameworks. -->
+  <PropertyGroup Condition="'$(IsAotReady)' == 'true' And $([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net8.0'))">
+    <IsTrimmable>true</IsTrimmable>
+    <IsAotCompatible>true</IsAotCompatible>
+  </PropertyGroup>
+
+</Project>

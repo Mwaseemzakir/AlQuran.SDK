@@ -1,0 +1,46 @@
+@page "/surah/{Number:int}"
+@inject IQuranService Quran
+@inject ReaderSettings Settings
+
+@if (surah is null)
+{
+    <h1>Surah not found</h1>
+    <p>There are 114 Surahs. <a href="">Back to the list</a>.</p>
+}
+else
+{
+    <PageTitle>@surah.EnglishName - AlQuran.SDK demo</PageTitle>
+
+    <div class="surah-head">
+        <h1>@surah.Number. @surah.EnglishName <span class="arabic-name" lang="ar">@surah.ArabicName</span></h1>
+        <p>@surah.EnglishMeaning · @surah.AyahCount verses · @surah.RevelationType · Juz @surah.JuzStart@(surah.JuzEnd != surah.JuzStart ? $"-{surah.JuzEnd}" : "")</p>
+        <nav class="pager">
+            @if (surah.Number > 1)
+            {
+                <a href="surah/@(surah.Number - 1)">← @Quran.GetSurah(surah.Number - 1).EnglishName</a>
+            }
+            @if (surah.Number < 114)
+            {
+                <a href="surah/@(surah.Number + 1)">@Quran.GetSurah(surah.Number + 1).EnglishName →</a>
+            }
+        </nav>
+    </div>
+
+    @if (surah.HasBismillah && surah.Number != 1)
+    {
+        <p class="arabic bismillah" lang="ar" dir="rtl">@Quran.GetBismillah()</p>
+    }
+
+    @foreach (var ayah in Quran.GetAyahs(surah.Number))
+    {
+        <VerseCard @key="(ayah.AyahNumber, Settings.Edition)" Ayah="ayah" />
+    }
+}
+
+@code {
+    [Parameter] public int Number { get; set; }
+
+    private Surah? surah;
+
+    protected override void OnParametersSet() => surah = Quran.GetSurahOrDefault(Number);
+}

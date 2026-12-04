@@ -10,13 +10,13 @@ public class ManzilTests
     #region GetManzil
 
     [Theory]
-    [InlineData(1, 1, 1, 4, 126)]
-    [InlineData(2, 4, 127, 9, 92)]
-    [InlineData(3, 9, 93, 16, 128)]
-    [InlineData(4, 17, 1, 25, 20)]
-    [InlineData(5, 25, 21, 36, 27)]
-    [InlineData(6, 36, 28, 48, 29)]
-    [InlineData(7, 49, 1, 114, 6)]
+    [InlineData(1, 1, 1, 4, 176)]
+    [InlineData(2, 5, 1, 9, 129)]
+    [InlineData(3, 10, 1, 16, 128)]
+    [InlineData(4, 17, 1, 25, 77)]
+    [InlineData(5, 26, 1, 36, 83)]
+    [InlineData(6, 37, 1, 49, 18)]
+    [InlineData(7, 50, 1, 114, 6)]
     public void GetManzil_Returns_Correct_Boundaries(int number, int startSurah, int startAyah, int endSurah, int endAyah)
     {
         var manzil = Quran.GetManzil(number);
@@ -131,22 +131,44 @@ public class ManzilTests
     [Theory]
     [InlineData(1, 1, 1)]
     [InlineData(2, 255, 1)]
-    [InlineData(4, 126, 1)]
-    [InlineData(4, 127, 2)]
-    [InlineData(9, 92, 2)]
-    [InlineData(9, 93, 3)]
+    [InlineData(4, 176, 1)]
+    [InlineData(5, 1, 2)]
+    [InlineData(9, 129, 2)]
+    [InlineData(10, 1, 3)]
     [InlineData(16, 128, 3)]
     [InlineData(17, 1, 4)]
-    [InlineData(25, 20, 4)]
-    [InlineData(25, 21, 5)]
-    [InlineData(36, 27, 5)]
-    [InlineData(36, 28, 6)]
-    [InlineData(48, 29, 6)]
-    [InlineData(49, 1, 7)]
+    [InlineData(25, 77, 4)]
+    [InlineData(26, 1, 5)]
+    [InlineData(36, 83, 5)]
+    [InlineData(37, 1, 6)]
+    [InlineData(49, 18, 6)]
+    [InlineData(50, 1, 7)]
     [InlineData(114, 6, 7)]
     public void GetManzilNumber_Returns_Correct_Manzil(int surah, int ayah, int expectedManzil)
     {
         Quran.GetManzilNumber(surah, ayah).Should().Be(expectedManzil);
+    }
+
+    [Theory]
+    [InlineData(0, 0)]
+    [InlineData(0, 1)]
+    [InlineData(1, 0)]
+    [InlineData(-1, 1)]
+    [InlineData(114, 7)]
+    [InlineData(115, 1)]
+    public void GetManzilNumber_OutOfRange_Returns_Zero(int surah, int ayah)
+    {
+        Quran.GetManzilNumber(surah, ayah).Should().Be(0);
+    }
+
+    [Fact]
+    public void GetManzilNumber_Matches_GetAyahsByManzil_For_Every_Ayah()
+    {
+        for (int manzil = 1; manzil <= Quran.TotalManzils; manzil++)
+        {
+            foreach (var ayah in Quran.GetAyahsByManzil(manzil))
+                Quran.GetManzilNumber(ayah.SurahNumber, ayah.AyahNumber).Should().Be(manzil);
+        }
     }
 
     #endregion
@@ -240,7 +262,7 @@ public class ManzilTests
         var str = manzil.ToString();
         str.Should().Contain("Manzil 1");
         str.Should().Contain("1:1");
-        str.Should().Contain("4:126");
+        str.Should().Contain("4:176");
     }
 
     #endregion

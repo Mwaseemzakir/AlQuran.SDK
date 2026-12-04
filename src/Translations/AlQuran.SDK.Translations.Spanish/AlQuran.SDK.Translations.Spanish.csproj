@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <PackageId>AlQuran.SDK.Translations.Spanish</PackageId>
+    <Title>AlQuran.SDK.Translations.Spanish - Offline Spanish Quran translation for .NET</Title>
+    <Description>Offline Spanish Quran translation for AlQuran.SDK: Julio Cortés. All 6,236 Ayahs embedded as compressed data, no API key or network connection. Works with .NET 8+, .NET Standard 2.0, .NET Framework 4.6.2+, Blazor, MAUI, trimming, and Native AOT.</Description>
+    <PackageTags>quran;koran;islam;islamic;muslim;dotnet;csharp;offline;translation;translations;surah;ayah;verse;spanish;espanol;coran;traduccion;cortes</PackageTags>
+  </PropertyGroup>
+
+</Project>

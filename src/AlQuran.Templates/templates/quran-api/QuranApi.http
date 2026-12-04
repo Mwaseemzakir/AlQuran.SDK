@@ -1,0 +1,18 @@
+@host = http://localhost:5000
+
+GET {{host}}/surahs
+
+###
+GET {{host}}/surahs/36
+
+###
+GET {{host}}/verses/2:255?translation=en.sahih&translation=ur
+
+###
+GET {{host}}/search?q=mercy&page=1&pageSize=10
+
+###
+GET {{host}}/verse-of-the-day
+
+###
+GET {{host}}/reading-plan/30

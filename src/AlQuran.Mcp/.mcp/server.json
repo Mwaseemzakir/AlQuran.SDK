@@ -1,0 +1,23 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-10-17/server.schema.json",
+  "description": "Offline Quran for AI assistants: exact Arabic text, translations in 12 languages, search, audio links, reading plans.",
+  "name": "io.github.mwaseemzakir/alquran-mcp",
+  "version": "1.2.0",
+  "packages": [
+    {
+      "registryType": "nuget",
+      "registryBaseUrl": "https://api.nuget.org",
+      "identifier": "AlQuran.Mcp",
+      "version": "1.2.0",
+      "transport": {
+        "type": "stdio"
+      },
+      "packageArguments": [],
+      "environmentVariables": []
+    }
+  ],
+  "repository": {
+    "url": "https://github.com/Mwaseemzakir/AlQuran.SDK",
+    "source": "github"
+  }
+}

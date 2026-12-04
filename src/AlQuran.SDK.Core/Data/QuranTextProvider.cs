@@ -1,20 +1,18 @@
-using System.Reflection;
-using System.Text.Json;
 using AlQuran.SDK.Enums;
 using AlQuran.SDK.Models;
 
 namespace AlQuran.SDK.Data;
 
 /// <summary>
-/// Provides lazy-loaded Quran text from embedded JSON resources.
+/// Provides lazy-loaded Quran text from embedded gzip-compressed JSON resources.
 /// </summary>
 internal static class QuranTextProvider
 {
     private static readonly Lazy<QuranTextStore> UthmaniStore = new(
-        () => LoadAyahs("AlQuran.SDK.Data.Resources.quran_uthmani.json"), isThreadSafe: true);
+        () => LoadAyahs("AlQuran.SDK.Data.Resources.quran_uthmani.json.gz"), isThreadSafe: true);
 
     private static readonly Lazy<QuranTextStore> SimpleStore = new(
-        () => LoadAyahs("AlQuran.SDK.Data.Resources.quran_simple.json"), isThreadSafe: true);
+        () => LoadAyahs("AlQuran.SDK.Data.Resources.quran_simple.json.gz"), isThreadSafe: true);
 
     private static QuranTextStore GetStore(ScriptType scriptType)
     {
@@ -70,6 +68,26 @@ internal static class QuranTextProvider
     }
 
     /// <summary>
+    /// Gets all Ayahs in a specific Ruku (section, 1-556). The returned list is shared/cached internally —
+    /// callers that hand it back to public API consumers must copy it first.
+    /// </summary>
+    internal static List<Ayah> GetAyahsByRuku(int ruku, ScriptType scriptType)
+    {
+        var store = GetStore(scriptType);
+        return store.ByRuku.TryGetValue(ruku, out var ayahs) ? ayahs : new List<Ayah>();
+    }
+
+    /// <summary>
+    /// Gets an Ayah by its position in the whole Quran (1-6236), or null when out of range.
+    /// </summary>
+    internal static Ayah? GetAyahByGlobalNumber(int globalNumber, ScriptType scriptType)
+    {
+        var all = GetStore(scriptType).All;
+        int index = globalNumber - 1;
+        return (uint)index < (uint)all.Count ? all[index] : null;
+    }
+
+    /// <summary>
     /// Checks whether Quran text data is loaded and available.
     /// </summary>
     internal static bool IsDataAvailable(ScriptType scriptType)
@@ -95,13 +113,7 @@ internal static class QuranTextProvider
     {
         try
         {
-            var assembly = Assembly.GetExecutingAssembly();
-            using var stream = assembly.GetManifestResourceStream(resourceName);
-
-            if (stream == null)
-                return QuranTextStore.Empty;
-
-            var entries = JsonSerializer.Deserialize(stream, QuranJsonContext.Default.ListAyahEntry);
+            var entries = ResourceLoader.Read(typeof(QuranTextProvider).Assembly, resourceName, QuranJsonContext.Default.ListAyahEntry);
             if (entries == null)
                 return QuranTextStore.Empty;
 
@@ -115,7 +127,9 @@ internal static class QuranTextProvider
                     entry.Text ?? string.Empty,
                     entry.Juz,
                     entry.Page,
-                    entry.HizbQuarter);
+                    entry.HizbQuarter,
+                    entry.Ruku,
+                    entry.Manzil);
 
                 if (!bySurah.TryGetValue(entry.Surah, out var surahAyahs))
                 {
@@ -146,10 +160,14 @@ internal static class QuranTextProvider
                     all.AddRange(surahAyahs);
             }
 
+            for (int i = 0; i < all.Count; i++)
+                all[i].GlobalNumber = i + 1;
+
             var byPage = BuildIndex(all, a => a.Page);
             var byHizbQuarter = BuildIndex(all, a => a.HizbQuarter);
+            var byRuku = BuildIndex(all, a => a.Ruku);
 
-            return new QuranTextStore(bySurah, all, byPage, byHizbQuarter);
+            return new QuranTextStore(bySurah, all, byPage, byHizbQuarter, byRuku);
         }
         catch
         {
@@ -188,6 +206,8 @@ internal static class QuranTextProvider
         public int Juz { get; set; }
         public int Page { get; set; }
         public int HizbQuarter { get; set; }
+        public int Ruku { get; set; }
+        public int Manzil { get; set; }
     }
 
     /// <summary>
@@ -195,23 +215,26 @@ internal static class QuranTextProvider
     /// </summary>
     private sealed class QuranTextStore
     {
-        internal static readonly QuranTextStore Empty = new(new(), new(), new(), new());
+        internal static readonly QuranTextStore Empty = new(new(), new(), new(), new(), new());
 
         internal QuranTextStore(
             Dictionary<int, List<Ayah>> bySurah,
             List<Ayah> all,
             Dictionary<int, List<Ayah>> byPage,
-            Dictionary<int, List<Ayah>> byHizbQuarter)
+            Dictionary<int, List<Ayah>> byHizbQuarter,
+            Dictionary<int, List<Ayah>> byRuku)
         {
             BySurah = bySurah;
             All = all;
             ByPage = byPage;
             ByHizbQuarter = byHizbQuarter;
+            ByRuku = byRuku;
         }
 
         internal Dictionary<int, List<Ayah>> BySurah { get; }
         internal List<Ayah> All { get; }
         internal Dictionary<int, List<Ayah>> ByPage { get; }
         internal Dictionary<int, List<Ayah>> ByHizbQuarter { get; }
+        internal Dictionary<int, List<Ayah>> ByRuku { get; }
     }
 }

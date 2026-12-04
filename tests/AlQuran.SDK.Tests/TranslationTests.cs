@@ -14,7 +14,7 @@ public class TranslationTests
     public void GetAvailableTranslations_Returns_All_Editions()
     {
         var translations = Quran.GetAvailableTranslations();
-        translations.Should().HaveCount(9);
+        translations.Should().HaveCount(19);
     }
 
     [Fact]

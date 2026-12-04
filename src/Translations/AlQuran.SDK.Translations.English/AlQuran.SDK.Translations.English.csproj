@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <PackageId>AlQuran.SDK.Translations.English</PackageId>
+    <Title>AlQuran.SDK.Translations.English - Offline English Quran translations for .NET</Title>
+    <Description>Offline English Quran translations for AlQuran.SDK: Saheeh International, Abdullah Yusuf Ali, Mohammed Marmaduke William Pickthall, Talal Itani (Clear Quran), Abul Ala Maududi, English transliteration. All 6,236 Ayahs embedded as compressed data, no API key or network connection. Works with .NET 8+, .NET Standard 2.0, .NET Framework 4.6.2+, Blazor, MAUI, trimming, and Native AOT.</Description>
+    <PackageTags>quran;koran;islam;islamic;muslim;dotnet;csharp;offline;translation;translations;surah;ayah;verse;english;transliteration;sahih;saheeh-international;yusuf-ali;pickthall;clear-quran;itani;maududi</PackageTags>
+  </PropertyGroup>
+
+</Project>
