@@ -4,7 +4,7 @@ NuGet publishing is intentionally limited to explicit semantic-version tags or a
 
 ## Tag-driven release
 
-1. Update `<Version>` in `src/Directory.Build.props` (shared by every package) and both `version` fields in `src/AlQuran.Mcp/.mcp/server.json`. The publish workflow fails if `server.json` does not match.
+1. Update `<Version>` in `src/Directory.Build.props` (shared by every package). The publish workflow takes the version from the tag and writes it into `src/AlQuran.Mcp/.mcp/server.json` before packing, so that file does not need a manual update.
 2. Move the relevant entries in `CHANGELOG.md` from `Unreleased` into a dated version section.
 3. Run `dotnet test --configuration Release`.
 4. Run `dotnet pack AlQuran.SDK.slnx --configuration Release --output nupkgs` and inspect the packages.

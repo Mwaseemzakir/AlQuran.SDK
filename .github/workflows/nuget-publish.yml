@@ -63,18 +63,19 @@ jobs:
       - name: Test
         run: dotnet test --configuration Release --no-build --verbosity normal -p:Version="$PACKAGE_VERSION"
 
+      # server.json is packed into AlQuran.Mcp, so it must carry the release version before packing.
+      - name: Stamp the MCP server manifest version
+        shell: bash
+        run: |
+          MANIFEST=src/AlQuran.Mcp/.mcp/server.json
+          jq --arg v "$PACKAGE_VERSION" '.version = $v | .packages[].version = $v' "$MANIFEST" > "$MANIFEST.tmp"
+          mv "$MANIFEST.tmp" "$MANIFEST"
+          cat "$MANIFEST"
+
       # Packs every packable project: AlQuran.SDK (metapackage), AlQuran.SDK.Core, the translation
       # packages, the DI extension, AlQuran.Cli, AlQuran.Mcp, and AlQuran.Templates.
       - name: Pack packages and symbols
         run: dotnet pack "$SOLUTION_PATH" --configuration Release --no-build --output nupkgs -p:PackageVersion="$PACKAGE_VERSION" -p:ContinuousIntegrationBuild=true
-
-      - name: Check the MCP server manifest version
-        shell: bash
-        run: |
-          if ! grep -q "\"version\": \"$PACKAGE_VERSION\"" src/AlQuran.Mcp/.mcp/server.json; then
-            echo "src/AlQuran.Mcp/.mcp/server.json must list version $PACKAGE_VERSION" >&2
-            exit 1
-          fi
 
       # Pushes every package; each .snupkg symbol package is pushed with its .nupkg.
       - name: Push packages
